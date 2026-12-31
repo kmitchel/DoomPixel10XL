@@ -264,12 +264,38 @@ def extract_wad(wad_path: Path, out_dir: Path, write_refs_4x: bool = True) -> di
                 ref.save(refs_flats_dir / f"{name}.png")
             manifest["flats"][name] = {"width": 64, "height": 64}
 
+    # Sprites (S_START..S_END / SS_START..SS_END)
+    manifest["sprites"] = {}
+    sprites_dir = out_dir / "sprites"
+    s_start = find_marker(lumps, ("S_START", "SS_START"))
+    s_end = find_marker(lumps, ("S_END", "SS_END"))
+    if s_start >= 0 and s_end > s_start:
+        sprites_dir.mkdir(parents=True, exist_ok=True)
+        seen_sprites = set()
+        for name, pos, size in lumps[s_start + 1 : s_end]:
+            if size < 8 or not name or name in seen_sprites:
+                continue
+            seen_sprites.add(name)
+            rgba, left_ofs, top_ofs = decode_patch(data, pos, size, pal)
+            h, w, _ = rgba.shape
+            if w <= 0 or h <= 0:
+                continue
+            safe = name.replace("/", "_").replace("\\", "_").replace(":", "_")
+            Image.fromarray(rgba, mode="RGBA").save(sprites_dir / f"{safe}.png", optimize=True)
+            manifest["sprites"][name] = {
+                "file": f"{safe}.png",
+                "width": int(w),
+                "height": int(h),
+                "left_offset": int(left_ofs),
+                "top_offset": int(top_ofs),
+            }
+
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Extract DOOM IWAD textures & flats")
+    parser = argparse.ArgumentParser(description="Extract DOOM IWAD textures, flats, and sprites")
     parser.add_argument(
         "--wad",
         type=Path,
@@ -290,7 +316,8 @@ def main() -> int:
     args = parser.parse_args()
     manifest = extract_wad(args.wad, args.out, write_refs_4x=not args.no_refs)
     print(
-        f"Extracted {len(manifest['walls'])} walls and {len(manifest['flats'])} flats -> {args.out}"
+        f"Extracted {len(manifest['walls'])} walls, {len(manifest['flats'])} flats, "
+        f"and {len(manifest.get('sprites', {}))} sprites -> {args.out}"
     )
     return 0
 

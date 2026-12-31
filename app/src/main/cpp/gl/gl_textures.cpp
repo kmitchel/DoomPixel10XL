@@ -221,7 +221,7 @@ void ProbeGLCaps() {
     if (g_anisoSupported) {
         GLfloat maxVal = 1.0f;
         glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxVal);
-        g_maxAniso = std::min(std::max(static_cast<float>(maxVal), 1.0f), 8.0f);
+        g_maxAniso = std::min(std::max(static_cast<float>(maxVal), 1.0f), 16.0f);
     }
     __android_log_print(ANDROID_LOG_INFO, kLogTag,
                         "GL caps: aniso=%d maxAniso=%.1f",
@@ -1189,15 +1189,21 @@ const GLTextureEntry* GLTextures_GetSprite(int spritelump) {
     }
     const std::string name = SanitizeDoomName(lumpinfo[lump].name);
 
-    // Read original WAD sprite dimensions for origWidth/origHeight even when
-    // replaced by an external/bundled HD PNG.
+    // Read original WAD patch_t dimensions for origWidth/origHeight even when
+    // replaced by an external/bundled HD PNG so sprites and psprites render at
+    // exact vanilla world/screen scale.
     int origW = 0;
     int origH = 0;
     {
         WadLumpGuard guard(lump);
         if (guard.data != nullptr && guard.length >= 8) {
-            origW = ReadLE16(guard.data + 0);
-            origH = ReadLE16(guard.data + 2);
+            int pw = ReadLE16(guard.data + 0);
+            int ph = ReadLE16(guard.data + 2);
+            if (pw > 0 && ph > 0 && pw <= kMaxPatchDim && ph <= kMaxPatchDim &&
+                8 + static_cast<int64_t>(pw) * 4 <= guard.length) {
+                origW = pw;
+                origH = ph;
+            }
         }
     }
 
@@ -1217,8 +1223,9 @@ const GLTextureEntry* GLTextures_GetSprite(int spritelump) {
     GLTextureEntry entry;
     entry.width = albedo.width;
     entry.height = albedo.height;
-    entry.origWidth = origW > 0 ? origW : albedo.width;
-    entry.origHeight = origH > 0 ? origH : albedo.height;
+    const bool hasValidOrigDims = (origW > 0 && origH > 0);
+    entry.origWidth = hasValidOrigDims ? origW : albedo.width;
+    entry.origHeight = hasValidOrigDims ? origH : albedo.height;
     entry.hasAlpha = HasTransparentPixels(albedo);
     entry.isExternalPack = (source == AssetSource::External);
     entry.isSky = false;

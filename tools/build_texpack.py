@@ -232,14 +232,13 @@ def synthesize_normal_and_orm(
         dtype=np.float32,
     ) / 255.0
 
-    # Perceptual luminance heightfield + multi-scale detail
+    # 3-octave multi-scale heightfield: fine micro-grain + medium bevels + macro panel/brick depth
     lum = 0.299 * small[:, :, 0] + 0.587 * small[:, :, 1] + 0.114 * small[:, :, 2]
     mode_x = "wrap" if wrap_x else "nearest"
     mode_y = "wrap" if wrap_y else "nearest"
-    # SciPy gaussian_filter accepts per-axis modes tuple in newer versions
-    blur_fine = gaussian_filter(lum, sigma=0.7, mode=(mode_y, mode_x))
-    blur_mid = gaussian_filter(lum, sigma=2.2, mode=(mode_y, mode_x))
-    height = 0.55 * lum + 0.30 * blur_fine + 0.15 * blur_mid
+    blur_fine = gaussian_filter(lum, sigma=0.65, mode=(mode_y, mode_x))
+    blur_mid = gaussian_filter(lum, sigma=1.8, mode=(mode_y, mode_x))
+    blur_macro = gaussian_filter(lum, sigma=4.0, mode=(mode_y, mode_x))
 
     def shift(a: np.ndarray, dy: int, dx: int) -> np.ndarray:
         res = a
@@ -264,18 +263,24 @@ def synthesize_normal_and_orm(
                     res[:, dx:] = tmp[:, -1:]
         return res
 
-    # Scharr 3x3 gradient
-    tl = shift(height, 1, 1)
-    tc = shift(height, 1, 0)
-    tr = shift(height, 1, -1)
-    ml = shift(height, 0, 1)
-    mr = shift(height, 0, -1)
-    bl = shift(height, -1, 1)
-    bc = shift(height, -1, 0)
-    br = shift(height, -1, -1)
+    def scharr_grad(field: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        tl = shift(field, 1, 1)
+        tc = shift(field, 1, 0)
+        tr = shift(field, 1, -1)
+        ml = shift(field, 0, 1)
+        mr = shift(field, 0, -1)
+        bl = shift(field, -1, 1)
+        bc = shift(field, -1, 0)
+        br = shift(field, -1, -1)
+        gx_f = ((3.0 * tr + 10.0 * mr + 3.0 * br) - (3.0 * tl + 10.0 * ml + 3.0 * bl)) / 16.0
+        gy_f = ((3.0 * bl + 10.0 * bc + 3.0 * br) - (3.0 * tl + 10.0 * tc + 3.0 * tr)) / 16.0
+        return gx_f, gy_f
 
-    gx = ((3.0 * tr + 10.0 * mr + 3.0 * br) - (3.0 * tl + 10.0 * ml + 3.0 * bl)) / 16.0
-    gy = ((3.0 * bl + 10.0 * bc + 3.0 * br) - (3.0 * tl + 10.0 * tc + 3.0 * tr)) / 16.0
+    gx1, gy1 = scharr_grad(lum)
+    gx2, gy2 = scharr_grad(blur_fine)
+    gx3, gy3 = scharr_grad(blur_mid)
+    gx = 0.42 * gx1 + 0.34 * gx2 + 0.24 * gx3
+    gy = 0.42 * gy1 + 0.34 * gy2 + 0.24 * gy3
 
     nx = -gx * strength
     ny = gy * strength
@@ -291,9 +296,10 @@ def synthesize_normal_and_orm(
     )
     normal_img = Image.fromarray(np.clip(n_rgb, 0, 255).astype(np.uint8), mode="RGB")
 
-    # AO from local concavity (dark crevices)
-    concavity = blur_mid - lum
-    ao = np.clip(1.0 - concavity * 1.4, 0.35, 1.0)
+    # Sharper multi-scale crevice AO (drives both ambient occlusion and parallax bump offset)
+    concavity_mid = blur_mid - lum
+    concavity_macro = blur_macro - blur_fine
+    ao = np.clip(1.0 - concavity_mid * 1.65 - concavity_macro * 0.85, 0.28, 1.0)
 
     # Material heuristics for Roughness, Metallic, Emissive
     is_liquid = any(k in u for k in LIQUID_KEYWORDS)
@@ -347,7 +353,8 @@ def dir_size_bytes(path: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build GLES3 HD+PBR texture pack")
     parser.add_argument("--refs", type=Path, required=True, help="Output dir from extract_wad_textures.py")
-    parser.add_argument("--ai-raw", type=Path, required=False, help="Dir containing walls/ and flats/ AI PNGs")
+    parser.add_argument("--ai-raw", type=Path, required=False, help="Dir containing walls/ and flats/ AI hero PNGs")
+    parser.add_argument("--esrgan", type=Path, required=False, help="Dir containing Real-ESRGAN walls/, flats/, sprites/ PNGs")
     parser.add_argument("--out", type=Path, required=True, help="Destination texpack dir")
     parser.add_argument("--max-wall-dim", type=int, default=512)
     parser.add_argument("--flat-size", type=int, default=256)
@@ -357,6 +364,7 @@ def main() -> int:
     manifest = json.loads((args.refs / "manifest.json").read_text(encoding="utf-8"))
     out_walls = args.out / "walls"
     out_flats = args.out / "flats"
+    out_sprites = args.out / "sprites"
     out_walls.mkdir(parents=True, exist_ok=True)
     out_flats.mkdir(parents=True, exist_ok=True)
 
@@ -370,13 +378,28 @@ def main() -> int:
             if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
                 ai_flats[p.stem.upper()] = p
 
+    esr_walls: Dict[str, Path] = {}
+    esr_flats: Dict[str, Path] = {}
+    esr_sprites: Dict[str, Path] = {}
+    if args.esrgan and args.esrgan.exists():
+        for p in (args.esrgan / "walls").glob("*.png") if (args.esrgan / "walls").exists() else []:
+            esr_walls[p.stem.upper()] = p
+        for p in (args.esrgan / "flats").glob("*.png") if (args.esrgan / "flats").exists() else []:
+            esr_flats[p.stem.upper()] = p
+        for p in (args.esrgan / "sprites").glob("*.png") if (args.esrgan / "sprites").exists() else []:
+            esr_sprites[p.stem.upper()] = p
+
     pack_manifest = {
         "ai_walls": [],
         "ai_flats": [],
+        "esrgan_walls": 0,
+        "esrgan_flats": 0,
+        "esrgan_sprites": 0,
         "upscaled_walls": 0,
         "upscaled_flats": 0,
         "walls": {},
         "flats": {},
+        "sprites": {},
     }
 
     # --- Process Walls ---
@@ -400,6 +423,8 @@ def main() -> int:
         tiling = is_tiling_wall(name)
 
         use_ai = name.upper() in ai_walls and (is_sky or not has_trans)
+        use_esrgan = (not use_ai) and (name.upper() in esr_walls)
+        source_tag = "wad_4x"
         if use_ai:
             ai_img = Image.open(ai_walls[name.upper()]).convert("RGB")
             ai_resized = np.array(ai_img.resize((tw, th), Image.LANCZOS))
@@ -415,6 +440,31 @@ def main() -> int:
             final_img = Image.fromarray(ai_resized, mode="RGB")
             rgb_for_pbr = ai_resized
             pack_manifest["ai_walls"].append(name)
+            source_tag = "ai"
+        elif use_esrgan:
+            esr_img = Image.open(esr_walls[name.upper()])
+            if has_trans:
+                esr_img = esr_img.convert("RGBA")
+                if esr_img.size != (tw, th):
+                    esr_img = esr_img.resize((tw, th), Image.LANCZOS)
+                final_img = Image.fromarray(dilate_alpha_rgb(np.array(esr_img), passes=2), mode="RGBA")
+                rgb_for_pbr = np.array(final_img)[:, :, :3]
+            else:
+                esr_img = esr_img.convert("RGB")
+                if esr_img.size != (tw, th):
+                    esr_img = esr_img.resize((tw, th), Image.LANCZOS)
+                # Subtle high-frequency grit recovery from original WAD prevents waxy smoothing
+                ref_rgb_r = ref_img.convert("RGB").resize((tw, th), Image.BICUBIC)
+                hp = np.array(ref_rgb_r, dtype=np.float32) - np.array(
+                    ref_rgb_r.filter(ImageFilter.GaussianBlur(2.0)), dtype=np.float32
+                )
+                blended = np.clip(np.array(esr_img, dtype=np.float32) + hp * 0.35, 0, 255).astype(np.uint8)
+                final_img = Image.fromarray(blended, mode="RGB").filter(
+                    ImageFilter.UnsharpMask(radius=0.9, percent=70, threshold=2)
+                )
+                rgb_for_pbr = np.array(final_img)
+            pack_manifest["esrgan_walls"] += 1
+            source_tag = "esrgan"
         else:
             if has_trans:
                 final_img = upscale_wad_fallback(ref_img, tw, th)
@@ -429,7 +479,8 @@ def main() -> int:
             pw = max(32, tw // 2)
             ph = max(32, th // 2)
             norm_img, orm_img = synthesize_normal_and_orm(
-                name, rgb_for_pbr, pw, ph, wrap_x=tiling, wrap_y=False, strength=2.8 if use_ai else 2.2
+                name, rgb_for_pbr, pw, ph, wrap_x=tiling, wrap_y=False,
+                strength=3.1 if use_ai else (2.8 if use_esrgan else 2.2)
             )
             norm_img.save(dst_n, optimize=True)
             orm_img.save(dst_orm, optimize=True)
@@ -439,7 +490,7 @@ def main() -> int:
             "height": th,
             "orig_width": info["width"],
             "orig_height": info["height"],
-            "source": "ai" if use_ai else "wad_4x",
+            "source": source_tag,
             "has_transparency": has_trans,
         }
 
@@ -465,11 +516,14 @@ def main() -> int:
 
         ref_img = Image.open(ref_path).convert("RGB")
         use_ai = False
+        use_esrgan = False
+        source_tag = "wad_4x"
         if name.upper() in ("NUKAGE1", "NUKAGE2", "NUKAGE3") and nukage_ai_base is not None:
             phase_map = {"NUKAGE1": 0.0, "NUKAGE2": 1.0 / 3.0, "NUKAGE3": 2.0 / 3.0}
             arr = synthesize_nukage_frame(nukage_ai_base, phase_map[name.upper()])
             final_img = Image.fromarray(arr, mode="RGB")
             use_ai = True
+            source_tag = "ai"
         elif name.upper() in ai_flats:
             ai_img = Image.open(ai_flats[name.upper()]).convert("RGB")
             arr = np.array(ai_img.resize((fs, fs), Image.LANCZOS))
@@ -478,35 +532,77 @@ def main() -> int:
             arr = make_seamless_flat(arr, blend_px=18)
             final_img = Image.fromarray(arr, mode="RGB")
             use_ai = True
+            source_tag = "ai"
+        elif name.upper() in esr_flats:
+            esr_img = Image.open(esr_flats[name.upper()]).convert("RGB")
+            if esr_img.size != (fs, fs):
+                esr_img = esr_img.resize((fs, fs), Image.LANCZOS)
+            ref_rgb_r = ref_img.resize((fs, fs), Image.BICUBIC)
+            hp = np.array(ref_rgb_r, dtype=np.float32) - np.array(
+                ref_rgb_r.filter(ImageFilter.GaussianBlur(2.0)), dtype=np.float32
+            )
+            arr = np.clip(np.array(esr_img, dtype=np.float32) + hp * 0.35, 0, 255).astype(np.uint8)
+            final_img = Image.fromarray(arr, mode="RGB").filter(
+                ImageFilter.UnsharpMask(radius=0.9, percent=70, threshold=2)
+            )
+            arr = np.array(final_img)
+            use_esrgan = True
+            source_tag = "esrgan"
         else:
             final_img = upscale_wad_fallback(ref_img, fs, fs)
             arr = np.array(final_img)
 
         if use_ai:
             pack_manifest["ai_flats"].append(name)
+        elif use_esrgan:
+            pack_manifest["esrgan_flats"] += 1
         else:
             pack_manifest["upscaled_flats"] += 1
 
         final_img.save(dst_albedo, optimize=True)
         pfs = max(32, fs // 2)
         norm_img, orm_img = synthesize_normal_and_orm(
-            name, arr, pfs, pfs, wrap_x=True, wrap_y=True, strength=2.6 if use_ai else 2.0
+            name, arr, pfs, pfs, wrap_x=True, wrap_y=True,
+            strength=3.0 if use_ai else (2.6 if use_esrgan else 2.0)
         )
         norm_img.save(dst_n, optimize=True)
         orm_img.save(dst_orm, optimize=True)
         pack_manifest["flats"][name] = {
             "width": fs,
             "height": fs,
-            "source": "ai" if use_ai else "wad_4x",
+            "source": source_tag,
         }
+
+    # --- Process Sprites (from Real-ESRGAN if present) ---
+    if esr_sprites and "sprites" in manifest:
+        out_sprites.mkdir(parents=True, exist_ok=True)
+        for name, info in sorted(manifest["sprites"].items()):
+            fname = info.get("file", f"{name}.png")
+            stem_u = Path(fname).stem.upper()
+            src_p = esr_sprites.get(stem_u)
+            if not src_p:
+                continue
+            sp_img = Image.open(src_p).convert("RGBA")
+            sp_img.save(out_sprites / fname, optimize=True)
+            pack_manifest["esrgan_sprites"] += 1
+            pack_manifest["sprites"][name] = {
+                "width": sp_img.width,
+                "height": sp_img.height,
+                "orig_width": info["width"],
+                "orig_height": info["height"],
+                "source": "esrgan",
+            }
 
     total_bytes = dir_size_bytes(args.out)
     pack_manifest["total_bytes"] = total_bytes
     (args.out / "pack_manifest.json").write_text(json.dumps(pack_manifest, indent=2), encoding="utf-8")
     print(
         f"Built texpack -> {args.out}: "
-        f"AI walls={len(pack_manifest['ai_walls'])}, upscaled walls={pack_manifest['upscaled_walls']}, "
-        f"AI flats={len(pack_manifest['ai_flats'])}, upscaled flats={pack_manifest['upscaled_flats']}, "
+        f"AI walls={len(pack_manifest['ai_walls'])}, ESRGAN walls={pack_manifest['esrgan_walls']}, "
+        f"WAD walls={pack_manifest['upscaled_walls']}, "
+        f"AI flats={len(pack_manifest['ai_flats'])}, ESRGAN flats={pack_manifest['esrgan_flats']}, "
+        f"WAD flats={pack_manifest['upscaled_flats']}, "
+        f"ESRGAN sprites={pack_manifest['esrgan_sprites']}, "
         f"total size={total_bytes / (1024 * 1024):.2f} MiB"
     )
     return 0

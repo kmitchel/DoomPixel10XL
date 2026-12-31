@@ -335,27 +335,49 @@ vec3 fresnelSchlick(float cosTheta, vec3 F0) {
 }
 
 void main() {
-    vec4 albedoSample = texture(uTexAlbedo, vUV);
+    vec3 toCam = uCameraPos - vWorldPos;
+    float dist = length(toCam);
+    vec3 V = (dist > 1e-5) ? (toCam / dist) : vec3(0.0, 0.0, 1.0);
+
+    // Build orthonormal tangent basis (T, B, N) once for both parallax offset and normal mapping
+    vec3 baseN = normalize(vNormal);
+    vec3 T = vec3(1.0, 0.0, 0.0);
+    vec3 B = vec3(0.0, 1.0, 0.0);
+    bool hasTBN = false;
+    if (dot(vTangent, vTangent) > 1e-6) {
+        vec3 tOrtho = vTangent - baseN * dot(vTangent, baseN);
+        if (dot(tOrtho, tOrtho) > 1e-6) {
+            T = normalize(tOrtho);
+            if (dot(vBitangent, vBitangent) > 1e-6) {
+                vec3 bOrtho = vBitangent - baseN * dot(vBitangent, baseN) - T * dot(vBitangent, T);
+                B = (dot(bOrtho, bOrtho) > 1e-6) ? normalize(bOrtho) : cross(baseN, T);
+            } else {
+                B = cross(baseN, T);
+            }
+            hasTBN = true;
+        }
+    }
+
+    // Subtle 1-tap tangent-space parallax bump offset on opaque PBR surfaces (keep cutouts at vUV)
+    vec2 sampleUV = vUV;
+    if (uHasOrmMap != 0 && uHasNormalMap != 0 && uAlphaTest == 0 && hasTBN) {
+        vec2 viewTangent = vec2(dot(V, T), dot(V, B)) / max(abs(dot(V, baseN)), 0.35);
+        viewTangent = clamp(viewTangent, vec2(-1.6), vec2(1.6));
+        float h = texture(uTexOrm, vUV).r;
+        sampleUV = vUV + viewTangent * ((h - 0.5) * 0.012);
+    }
+
+    vec4 albedoSample = texture(uTexAlbedo, sampleUV);
     if (uAlphaTest > 0 && albedoSample.a < 0.05) {
         discard;
     }
 
     vec3 albedo = albedoSample.rgb;
 
-    vec3 N = normalize(vNormal);
-    if (uHasNormalMap != 0) {
-        vec3 nMap = texture(uTexNormal, vUV).xyz * 2.0 - 1.0;
-        if (dot(vTangent, vTangent) > 1e-6) {
-            vec3 T = normalize(vTangent - N * dot(vTangent, N));
-            vec3 B;
-            if (dot(vBitangent, vBitangent) > 1e-6) {
-                B = vBitangent - N * dot(vBitangent, N) - T * dot(vBitangent, T);
-                B = (dot(B, B) > 1e-6) ? normalize(B) : cross(N, T);
-            } else {
-                B = cross(N, T);
-            }
-            N = normalize(T * nMap.x + B * nMap.y + N * nMap.z);
-        }
+    vec3 N = baseN;
+    if (uHasNormalMap != 0 && hasTBN) {
+        vec3 nMap = texture(uTexNormal, sampleUV).xyz * 2.0 - 1.0;
+        N = normalize(T * nMap.x + B * nMap.y + baseN * nMap.z);
     }
 
     float ao = 1.0;
@@ -363,16 +385,13 @@ void main() {
     float metallic = 0.0;
     float emissive = 0.0;
     if (uHasOrmMap != 0) {
-        vec4 orm = texture(uTexOrm, vUV);
+        vec4 orm = texture(uTexOrm, sampleUV);
         ao = clamp(orm.r, 0.05, 1.0);
         roughness = clamp(orm.g, 0.06, 1.0);
         metallic = clamp(orm.b, 0.0, 1.0);
         emissive = orm.a;
     }
 
-    vec3 toCam = uCameraPos - vWorldPos;
-    float dist = length(toCam);
-    vec3 V = (dist > 1e-5) ? (toCam / dist) : vec3(0.0, 0.0, 1.0);
     float NdotV = max(dot(N, V), 0.001);
 
     // Authentic DOOM sector light with smooth distance diminishing
@@ -386,7 +405,7 @@ void main() {
         : normalize(vec3(0.24, 0.88, 0.40));
     vec3 L_amb = normalize(mix(L_overhead, V, 0.55));
     float halfLambert = 0.5 + 0.5 * dot(N, L_amb);
-    float relief = mix(0.70, 1.18, halfLambert);
+    float relief = mix(0.65, 1.22, halfLambert);
 
     vec3 F0 = mix(vec3(0.04), albedo, metallic);
 
@@ -394,7 +413,7 @@ void main() {
     vec3 H_amb = normalize(V + L_amb);
     float NdotH_amb = max(dot(N, H_amb), 0.0);
     float specExp = mix(96.0, 10.0, roughness * roughness);
-    float specGain = mix(0.26, 0.04, roughness);
+    float specGain = mix(0.32, 0.05, roughness);
     vec3 ambSpec = fresnelSchlick(NdotV, F0) * (pow(NdotH_amb, specExp) * specGain) *
                    (0.45 + 0.55 * metallic) * doomLight;
 
@@ -554,7 +573,8 @@ vec3 applyTranslation(vec3 col, int mode) {
 
 void main() {
     vec4 texSample = texture(uTexAlbedo, vUV);
-    if (texSample.a < uAlphaCutoff) {
+    float alphaCutoff = (uAlphaCutoff > 0.0) ? max(uAlphaCutoff, 0.08) : 0.0;
+    if (texSample.a < alphaCutoff) {
         discard;
     }
 
