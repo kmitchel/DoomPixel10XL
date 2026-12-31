@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -33,6 +34,7 @@ class DoomTouchOverlay @JvmOverloads constructor(
             var isFiring: Boolean = true,
             var activeStrafeKey: Int = 0
         ) : PointerRole()
+        object UpscaleButton : PointerRole()
         data class HoldKey(val doomKey: Int) : PointerRole()
     }
 
@@ -223,7 +225,24 @@ class DoomTouchOverlay @JvmOverloads constructor(
     private val rectCheats = RectF()
     private val rectWad = RectF()
     private val rectUpdate = RectF()
-    private var upscaleMode = 2 // 2 = textures + frame filter, 1 = textures only, 0 = off
+    private var upscaleMode = 3 // 3 = GLES3 HD PBR, 2 = HD 2X, 1 = HD TEX, 0 = CLASSIC
+    var onUpscaleModeChanged: ((Int) -> Unit)? = null
+    var onTexpackMenuRequested: (() -> Unit)? = null
+
+    private var upscalePointerId: Int = -1
+    private var upscaleLongPressTriggered: Boolean = false
+    private val upscaleLongPressRunnable = Runnable {
+        if (upscalePointerId != -1) {
+            upscaleLongPressTriggered = true
+            DoomBridge.onHapticEvent(2)
+            onTexpackMenuRequested?.invoke()
+        }
+    }
+
+    fun setUpscaleMode(mode: Int) {
+        upscaleMode = mode.coerceIn(0, 3)
+        postInvalidate()
+    }
 
     var isUpdateAvailable: Boolean = false
         set(value) {
@@ -695,14 +714,30 @@ class DoomTouchOverlay @JvmOverloads constructor(
             drawButton(canvas, rectQuickSave, if (isKeyHeld(DoomBridge.KEY_F6)) paintBtnPressed else paintBtnUse, paintStroke, "QSAVE", paintTextSmall)
             drawButton(canvas, rectQuickLoad, if (isKeyHeld(DoomBridge.KEY_F9)) paintBtnPressed else paintBtnUse, paintStroke, "QLOAD", paintTextSmall)
             drawButton(canvas, rectGamma, if (isKeyHeld(DoomBridge.KEY_F11)) paintBtnPressed else paintBtnFill, paintStrokeGold, "GAMMA", paintTextSmall)
+            val nativeMode = DoomBridge.nativeGetUpscaleMode().coerceIn(0, 3)
+            if (nativeMode != upscaleMode) {
+                upscaleMode = nativeMode
+            }
             val hdLabel = when (upscaleMode) {
-                2 -> "HD: FULL"
-                1 -> "HD: TEX"
-                else -> "HD: OFF"
+                3 -> "GL PBR"
+                2 -> "HD 2X"
+                1 -> "HD TEX"
+                else -> "CLASSIC"
             }
             val hdFill = if (upscaleMode > 0) paintBtnEnabled else paintBtnDisabled
-            val hdStroke = if (upscaleMode > 0) paintStrokeGreen else paintStroke
+            val hdStroke = when {
+                upscaleMode == 3 -> paintStrokeGold
+                upscaleMode > 0 -> paintStrokeGreen
+                else -> paintStroke
+            }
+            val maxTextW = rectUpscale.width() - 4f * density
+            val origTextSize = paintTextSmall.textSize
+            val measuredW = paintTextSmall.measureText(hdLabel)
+            if (measuredW > maxTextW && measuredW > 0f) {
+                paintTextSmall.textSize = origTextSize * (maxTextW / measuredW)
+            }
             drawButton(canvas, rectUpscale, hdFill, hdStroke, hdLabel, paintTextSmall)
+            paintTextSmall.textSize = origTextSize
             drawButton(canvas, rectCheats, if (cheatsModalOpen) paintBtnPressed else paintBtnStrafe, paintStrokeGold, "CHEATS", paintTextSmall)
             drawButton(canvas, rectWad, paintBtnTurn, paintStrokeGold, "WAD", paintTextSmall)
             val updFill = if (isUpdateAvailable) paintBtnEnabled else paintBtnTurn
@@ -1000,9 +1035,11 @@ class DoomTouchOverlay @JvmOverloads constructor(
             return
         }
         if (rectUpscale.contains(x, y)) {
-            upscaleMode = (upscaleMode + 2) % 3 // Cycles 2 (FULL) -> 1 (TEX) -> 0 (OFF) -> 2 (FULL)
-            DoomBridge.onHapticEvent(1)
-            DoomBridge.nativeSetUpscaleMode(upscaleMode)
+            upscalePointerId = pid
+            upscaleLongPressTriggered = false
+            pointerRoles[pid] = PointerRole.UpscaleButton
+            removeCallbacks(upscaleLongPressRunnable)
+            postDelayed(upscaleLongPressRunnable, ViewConfiguration.getLongPressTimeout().toLong())
             return
         }
         if (rectCheats.contains(x, y)) {
@@ -1214,6 +1251,12 @@ class DoomTouchOverlay @JvmOverloads constructor(
                     DoomBridge.nativeSendLook(deltaX, deltaY)
                 }
             }
+            is PointerRole.UpscaleButton -> {
+                if (!rectUpscale.contains(x, y)) {
+                    removeCallbacks(upscaleLongPressRunnable)
+                    upscalePointerId = -1
+                }
+            }
             is PointerRole.FireAndStrafe -> {
                 // Dynamic strafe steering across the integrated console:
                 // Sliding/leaning left triggers STRAFE_L, sliding/leaning right triggers STRAFE_R, center zone fires without strafe
@@ -1263,6 +1306,25 @@ class DoomTouchOverlay @JvmOverloads constructor(
                 }
                 postInvalidate()
             }
+            is PointerRole.UpscaleButton -> {
+                removeCallbacks(upscaleLongPressRunnable)
+                val wasActive = (upscalePointerId == pid)
+                upscalePointerId = -1
+                if (wasActive && !upscaleLongPressTriggered) {
+                    val nextMode = when (upscaleMode) {
+                        3 -> 2
+                        2 -> 1
+                        1 -> 0
+                        else -> 3
+                    }
+                    upscaleMode = nextMode
+                    DoomBridge.onHapticEvent(1)
+                    onUpscaleModeChanged?.invoke(nextMode) ?: DoomBridge.nativeSetUpscaleMode(nextMode)
+                    upscaleMode = DoomBridge.nativeGetUpscaleMode().coerceIn(0, 3)
+                    postInvalidate()
+                }
+                upscaleLongPressTriggered = false
+            }
             is PointerRole.HoldKey -> {
                 if (!isKeyHeld(role.doomKey)) {
                     DoomBridge.nativeSendKey(0, role.doomKey)
@@ -1273,10 +1335,19 @@ class DoomTouchOverlay @JvmOverloads constructor(
     }
 
     private fun resetAllInputs() {
+        removeCallbacks(upscaleLongPressRunnable)
+        upscalePointerId = -1
+        upscaleLongPressTriggered = false
         for (role in pointerRoles.values) {
             when (role) {
                 is PointerRole.FireAndLook -> DoomBridge.nativeSendKey(0, DoomBridge.KEY_FIRE)
-                is PointerRole.FireAndStrafe -> {
+                is PointerRole.UpscaleButton -> {
+                if (!rectUpscale.contains(x, y)) {
+                    removeCallbacks(upscaleLongPressRunnable)
+                    upscalePointerId = -1
+                }
+            }
+            is PointerRole.FireAndStrafe -> {
                     if (role.activeStrafeKey != 0) DoomBridge.nativeSendKey(0, role.activeStrafeKey)
                     DoomBridge.nativeSendKey(0, DoomBridge.KEY_FIRE)
                 }
@@ -1290,5 +1361,12 @@ class DoomTouchOverlay @JvmOverloads constructor(
         stickThumbX = stickCenterBaseX
         stickThumbY = stickCenterBaseY
         DoomBridge.nativeSendAnalog(0f, 0f, 0f)
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(upscaleLongPressRunnable)
+        upscalePointerId = -1
+        upscaleLongPressTriggered = false
+        super.onDetachedFromWindow()
     }
 }

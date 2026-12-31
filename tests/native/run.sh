@@ -25,3 +25,10 @@ trap 'rm -rf -- "$build_dir"' EXIT
     tests/native/menu_shortcuts_test.c -Wl,--gc-sections -lm -pthread \
     -o "$build_dir/menu-shortcuts-test"
 "$build_dir/menu-shortcuts-test" "$PWD/app/src/main/assets/wads/doom1.wad" "$build_dir/"
+"${CXX:-g++}" -std=c++17 -g -O1 -ffunction-sections -fdata-sections \
+    -fsanitize=undefined -fno-sanitize-recover=all \
+    -Iapp/src/main/cpp/gl -Iapp/src/main/cpp/gl/third_party \
+    app/src/main/cpp/gl/gl_level_geom.cpp tests/native/gl_geometry_test.cpp \
+    -Wl,--gc-sections -lm \
+    -o "$build_dir/gl-geometry-test"
+"$build_dir/gl-geometry-test" "$PWD/app/src/main/assets/wads/doom1.wad"

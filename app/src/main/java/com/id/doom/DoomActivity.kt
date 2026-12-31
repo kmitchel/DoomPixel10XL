@@ -30,6 +30,9 @@ class DoomActivity : ComponentActivity() {
 
     companion object {
         private const val TAG = "DoomActivity"
+        private const val DISPLAY_PREFS_NAME = "doom_display_prefs"
+        private const val KEY_UPSCALE_MODE = "upscale_mode"
+        private const val DEFAULT_UPSCALE_MODE = 3 // GLES3 HD PBR
     }
 
     private lateinit var surfaceView: DoomSurfaceView
@@ -65,6 +68,69 @@ class DoomActivity : ComponentActivity() {
                 Toast.makeText(this, "Failed to import WAD: file must be a valid base-game IWAD containing PLAYPAL, COLORMAP, and E1M1/MAP01", Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    // Import optional custom HD PBR texture pack ZIP through the Storage Access Framework.
+    private val openTexpackLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let {
+            val displayName = queryDisplayName(it)
+            Toast.makeText(this, "Importing texture pack...", Toast.LENGTH_SHORT).show()
+            val executor = Executors.newSingleThreadExecutor()
+            executor.execute {
+                try {
+                    val ok = wadManager.importTexturePackZip(it, displayName)
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        if (ok) {
+                            DoomBridge.nativeSetAssetConfig(assets, wadManager.texpackDirectory.absolutePath)
+                            Toast.makeText(
+                                this,
+                                "Imported texture pack: $displayName. Restart the app if textures were already cached.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        } else {
+                            Toast.makeText(
+                                this,
+                                "Failed to import texture pack ZIP (must contain walls/, flats/, or sprites/ with safe image/manifest files).",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                } finally {
+                    executor.shutdown()
+                }
+            }
+        }
+    }
+
+    private fun showTexpackMenuDialog() {
+        val status = if (wadManager.hasCustomTexturePack()) "Custom ZIP Pack Active" else "Bundled AI Pack Active"
+        val options = arrayOf(
+            "Import ZIP Texture Pack...",
+            "Revert to Bundled AI Pack"
+        )
+        android.app.AlertDialog.Builder(this)
+            .setTitle("HD PBR Texture Pack ($status)")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> openTexpackLauncher.launch(arrayOf("application/zip", "application/x-zip-compressed"))
+                    1 -> {
+                        val cleared = wadManager.clearCustomTexturePack()
+                        if (cleared) {
+                            DoomBridge.nativeSetAssetConfig(assets, wadManager.texpackDirectory.absolutePath)
+                            Toast.makeText(
+                                this,
+                                "Reverted to bundled AI PBR texture pack. Restart if textures were already cached.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        } else {
+                            Toast.makeText(this, "Failed to clear custom texture pack.", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun queryDisplayName(uri: Uri): String {
@@ -309,12 +375,29 @@ class DoomActivity : ComponentActivity() {
             )
         }
 
+        val displayPrefs = getSharedPreferences(DISPLAY_PREFS_NAME, Context.MODE_PRIVATE)
+        val savedUpscaleMode = displayPrefs.getInt(KEY_UPSCALE_MODE, DEFAULT_UPSCALE_MODE).coerceIn(0, 3)
+
         touchOverlay = DoomTouchOverlay(this).apply {
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
             isUpdateAvailable = UpdateManager.isUpdateAvailable
+            setUpscaleMode(savedUpscaleMode)
+            onUpscaleModeChanged = { mode ->
+                DoomBridge.nativeSetUpscaleMode(mode)
+                val appliedMode = DoomBridge.nativeGetUpscaleMode().coerceIn(0, 3)
+                displayPrefs.edit().putInt(KEY_UPSCALE_MODE, appliedMode).apply()
+                setUpscaleMode(appliedMode)
+            }
+            onTexpackMenuRequested = {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        showTexpackMenuDialog()
+                    }
+                }
+            }
         }
 
         rootLayout.addView(surfaceView)
@@ -339,6 +422,11 @@ class DoomActivity : ComponentActivity() {
         } else {
             Log.i(TAG, "Reconnecting to existing running DOOM engine thread — crash guard remains disarmed")
         }
+
+        // Configure asset manager + custom texpack directory and display mode before native init
+        DoomBridge.nativeSetAssetConfig(assets, wadManager.texpackDirectory.absolutePath)
+        DoomBridge.nativeSetUpscaleMode(savedUpscaleMode)
+        touchOverlay.setUpscaleMode(DoomBridge.nativeGetUpscaleMode().coerceIn(0, 3))
 
         // Phase 2: Spawn or resume the native engine thread
         DoomBridge.nativeInit(iwadPath, wadManager.saveDirectory.absolutePath)

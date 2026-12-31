@@ -40,6 +40,10 @@
 
 #include "doomstat.h"
 
+#ifdef DOOM_ANDROID_GL
+#include "gl_bridge.h"
+#endif
+
 
 void	P_SpawnMapThing (mapthing_t*	mthing);
 
@@ -834,6 +838,10 @@ P_SetupLevel
     // preload graphics
     if (precache)
 	R_PrecacheLevel ();
+
+#ifdef DOOM_ANDROID_GL
+    GL_OnLevelLoaded();
+#endif
 
     //printf ("free memory: 0x%x\n", Z_FreeMemory());
 

@@ -292,3 +292,60 @@ wipe_ScreenWipe
     return !go;
 }
 
+static int s_glMeltY[SCREENWIDTH / 2];
+
+void wipe_InitMeltOffsets(int width, int height)
+{
+    int i, r;
+    int cols = width / 2;
+    (void)height;
+    if (cols > SCREENWIDTH / 2)
+        cols = SCREENWIDTH / 2;
+    s_glMeltY[0] = -(M_Random() % 16);
+    for (i = 1; i < cols; i++)
+    {
+        r = (M_Random() % 3) - 1;
+        s_glMeltY[i] = s_glMeltY[i - 1] + r;
+        if (s_glMeltY[i] > 0)
+            s_glMeltY[i] = 0;
+        else if (s_glMeltY[i] == -16)
+            s_glMeltY[i] = -15;
+    }
+}
+
+int wipe_StepMeltOffsets(int width, int height, int ticks)
+{
+    int i, dy;
+    int cols = width / 2;
+    boolean done = true;
+    if (cols > SCREENWIDTH / 2)
+        cols = SCREENWIDTH / 2;
+
+    while (ticks--)
+    {
+        for (i = 0; i < cols; i++)
+        {
+            if (s_glMeltY[i] < 0)
+            {
+                s_glMeltY[i]++;
+                done = false;
+            }
+            else if (s_glMeltY[i] < height)
+            {
+                dy = (s_glMeltY[i] < 16) ? s_glMeltY[i] + 1 : 8;
+                if (s_glMeltY[i] + dy >= height)
+                    dy = height - s_glMeltY[i];
+                s_glMeltY[i] += dy;
+                done = false;
+            }
+        }
+    }
+
+    return done;
+}
+
+const int* wipe_GetMeltOffsets(void)
+{
+    return s_glMeltY;
+}
+

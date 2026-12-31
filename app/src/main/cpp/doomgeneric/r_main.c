@@ -35,6 +35,10 @@
 #include "r_local.h"
 #include "r_sky.h"
 
+#ifdef DOOM_ANDROID_GL
+#include "gl_bridge.h"
+#endif
+
 
 
 
@@ -865,6 +869,14 @@ void R_RenderPlayerView (player_t* player)
 {	
     extern void R_SyncFrameUpscaleMode(void);
     R_SyncFrameUpscaleMode();
+
+#ifdef DOOM_ANDROID_GL
+    if (GL_IsActive())
+    {
+        GL_RenderPlayerView(player);
+        return;
+    }
+#endif
 
     R_SetupFrame (player);
 

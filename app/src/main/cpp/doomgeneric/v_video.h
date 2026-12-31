@@ -23,6 +23,7 @@
 #define __V_VIDEO__
 
 #include "doomtype.h"
+#include "i_video.h"
 
 // Needed because we are refering to patches.
 #include "v_patch.h"
@@ -37,6 +38,10 @@
 extern int dirtybox[4];
 
 extern byte *tinttable;
+
+extern byte I_OverlayMask[SCREENWIDTH * SCREENHEIGHT];
+void V_ClearOverlayMaskRect(int x, int y, int w, int h);
+void V_FillOverlayMask(byte value);
 
 // haleyjd 08/28/10: implemented for Strife support
 // haleyjd 08/28/10: Patch clipping callback, implemented to support Choco

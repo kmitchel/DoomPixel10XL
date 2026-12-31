@@ -157,6 +157,7 @@ int*		texturetranslation;
 
 // needed for pre rendering
 fixed_t*	spritewidth;	
+fixed_t*	spriteheight;
 fixed_t*	spriteoffset;
 fixed_t*	spritetopoffset;
 
@@ -662,6 +663,7 @@ void R_InitSpriteLumps (void)
     
     numspritelumps = lastspritelump - firstspritelump + 1;
     spritewidth = Z_Malloc (numspritelumps*sizeof(*spritewidth), PU_STATIC, 0);
+    spriteheight = Z_Malloc (numspritelumps*sizeof(*spriteheight), PU_STATIC, 0);
     spriteoffset = Z_Malloc (numspritelumps*sizeof(*spriteoffset), PU_STATIC, 0);
     spritetopoffset = Z_Malloc (numspritelumps*sizeof(*spritetopoffset), PU_STATIC, 0);
 	
@@ -672,6 +674,7 @@ void R_InitSpriteLumps (void)
 
 	patch = W_CacheLumpNum (firstspritelump+i, PU_CACHE);
 	spritewidth[i] = SHORT(patch->width)<<FRACBITS;
+	spriteheight[i] = SHORT(patch->height)<<FRACBITS;
 	spriteoffset[i] = SHORT(patch->leftoffset)<<FRACBITS;
 	spritetopoffset[i] = SHORT(patch->topoffset)<<FRACBITS;
     }
@@ -914,8 +917,12 @@ void R_PrecacheLevel (void)
 // Palette-based texture enlargement (4x flats and wall columns)
 // ============================================================================
 
-// 0 = Classic 1993 (1x), 1 = 4x WAD Textures Only, 2 = 4x textures + 1280x800 frame filtering
+// 0 = Classic 1993 (1x), 1 = 4x WAD Textures Only, 2 = 4x textures + 1280x800 frame filtering, 3 = GLES3 HD PBR
+#ifdef DOOM_ANDROID_GL
+int g_upscaleMode = 3;
+#else
 int g_upscaleMode = 2;
+#endif
 
 byte r_pal_blend50[256][256];
 byte r_pal_blend75[256][256];

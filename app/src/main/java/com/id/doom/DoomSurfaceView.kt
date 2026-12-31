@@ -40,13 +40,13 @@ class DoomSurfaceView @JvmOverloads constructor(
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        Log.i(TAG, "surfaceCreated: Attaching native 4:3 surface")
-        DoomBridge.nativeSetSurface(holder.surface)
+        Log.i(TAG, "surfaceCreated: Attaching native 4:3 surface (${width}x${height})")
+        DoomBridge.nativeSetSurface(holder.surface, width, height)
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         Log.i(TAG, "surfaceChanged: format=$format, size=${width}x${height} (4:3)")
-        DoomBridge.nativeSetSurface(holder.surface)
+        DoomBridge.nativeSetSurface(holder.surface, width, height)
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {

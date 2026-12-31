@@ -1,5 +1,6 @@
 package com.id.doom
 
+import android.content.res.AssetManager
 import android.view.Surface
 
 object DoomBridge {
@@ -84,7 +85,8 @@ object DoomBridge {
     // Native JNI functions
     @JvmStatic external fun nativePrepareInit(): Int
     @JvmStatic external fun nativeInit(wadPath: String, saveDir: String): Int
-    @JvmStatic external fun nativeSetSurface(surface: Surface)
+    @JvmStatic external fun nativeSetAssetConfig(assetManager: AssetManager, texpackDir: String)
+    @JvmStatic external fun nativeSetSurface(surface: Surface, width: Int, height: Int)
     @JvmStatic external fun nativeSurfaceDestroyed()
     @JvmStatic external fun nativeSendKey(pressed: Int, doomKey: Int)
     @JvmStatic external fun nativeSendAnalog(forward: Float, strafe: Float, turn: Float)

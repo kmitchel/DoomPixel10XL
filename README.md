@@ -7,7 +7,11 @@ An Android port of DOOM using the Chocolate DOOM / doomgeneric engine, a Kotlin 
 - A centered 4:3 game surface with touch controls in the sidebars on wide displays.
 - A virtual movement stick, swipe turning, fire/use/strafe buttons, weapon selection, menu controls, and automap controls. Stick deflection controls movement speed continuously: small movements walk, full deflection runs, and releasing stops. There is no run toggle.
 - Gamepad buttons and analog movement.
-- Three rendering modes: the base 640x400 framebuffer, 4x texture enlargement, or texture enlargement plus a 2x frame filter producing 1280x800 output. These are custom palette and edge-directed filters with fixed-strength sharpening, with no machine-learning model.
+- Four rendering modes (cycled via the mode button in the top-right menu bar and persisted across launches):
+  - **Mode 3 (`GL PBR`, default):** OpenGL ES 3.0 PBR hardware renderer with high-resolution albedo, normal, and packed ORM (AO/roughness/metallic/emissive) maps.
+  - **Modes 0–2 (`CLASSIC`, `HD TEX`, `HD 2X`):** Software fallback modes presented over EGL — base 640x400 framebuffer, 4x palette/edge texture enlargement, or texture enlargement plus a 2x edge-directed frame filter (1280x800) with fixed-strength sharpening.
+- Bundled AI-generated + PBR texture pack in `app/src/main/assets/texpacks/`.
+- Custom ZIP texture pack import: long-press the render mode button in the menu bar to import a `.zip` pack (`walls/`, `flats/`, or `sprites/` at the archive root or under a single top-level directory) or revert to the bundled AI pack. Imports are staged with Zip Slip checks, extension allow-listing (`.png`, `.jpg`, `.jpeg`, `.webp`, `.json`, `.txt`), a 5,000-entry cap, and a 256 MiB uncompressed size limit.
 - Optional font highlighting and shadows when filtering is enabled.
 - AAudio stereo output, up to 16 sound-effect channels, and a custom MUS music synthesizer. The synthesizer approximates instruments; it does not emulate an OPL chip.
 - Haptic effects with a vibration fallback on devices without the required composition primitives.
@@ -25,6 +29,13 @@ The project uses Android Gradle Plugin 8.5.2, Gradle 8.7, SDK 35, NDK 27.0.12077
 ```
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Texture pack tools
+
+Offline scripts in `tools/` generate HD + PBR texture packs from a DOOM IWAD and AI-upscaled hero textures:
+
+- `tools/extract_wad_textures.py`: extracts wall textures, flats, 4x nearest-neighbor AI reference images, and `manifest.json` from an IWAD.
+- `tools/build_texpack.py`: builds packed `walls/` and `flats/` albedo, tangent-space normal (`_n.png`), and ORM (`_orm.png`) textures plus `pack_manifest.json`.
 
 ## Licenses and attribution
 

@@ -37,6 +37,9 @@
 #include "z_zone.h"
 
 #include "config.h"
+#ifdef DOOM_ANDROID_GL
+#include "gl_bridge.h"
+#endif
 #ifdef HAVE_LIBPNG
 #include <png.h>
 #endif
@@ -57,7 +60,31 @@ byte *xlatab = NULL;
 
 static byte *dest_screen = NULL;
 
+byte I_OverlayMask[SCREENWIDTH * SCREENHEIGHT];
+
 int dirtybox[4]; 
+
+void V_ClearOverlayMaskRect(int x, int y, int w, int h)
+{
+    int row;
+    if (w <= 0 || h <= 0)
+        return;
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    if (x + w > SCREENWIDTH) w = SCREENWIDTH - x;
+    if (y + h > SCREENHEIGHT) h = SCREENHEIGHT - y;
+    if (w <= 0 || h <= 0)
+        return;
+    for (row = y; row < y + h; row++)
+    {
+        memset(I_OverlayMask + row * SCREENWIDTH + x, 0, (size_t)w);
+    }
+}
+
+void V_FillOverlayMask(byte value)
+{
+    memset(I_OverlayMask, value, sizeof(I_OverlayMask));
+}
 
 // haleyjd 08/28/10: clipping callback function for patches.
 // This is needed for Chocolate Strife, which clips patches to the screen.
@@ -108,12 +135,21 @@ void V_CopyRect(int srcx, int srcy, byte *source,
     src = source + SCREENWIDTH * srcy + srcx; 
     dest = dest_screen + SCREENWIDTH * desty + destx; 
 
-    for ( ; height>0 ; height--) 
-    { 
-        memcpy(dest, src, width); 
-        src += SCREENWIDTH; 
-        dest += SCREENWIDTH; 
-    } 
+    {
+        boolean markOverlay = (dest_screen == I_VideoBuffer);
+        byte *mask = I_OverlayMask + SCREENWIDTH * desty + destx;
+        for ( ; height>0 ; height--)
+        {
+            memcpy(dest, src, width);
+            if (markOverlay)
+            {
+                memset(mask, 255, width);
+                mask += SCREENWIDTH;
+            }
+            src += SCREENWIDTH;
+            dest += SCREENWIDTH;
+        }
+    }
 } 
  
 //
@@ -173,23 +209,30 @@ void V_DrawPatch(int x, int y, patch_t *patch)
 
     w = SHORT(patch->width);
 
-    for ( ; col<w ; x++, col++, desttop++)
     {
-        column = (column_t *)((byte *)patch + LONG(patch->columnofs[col]));
-
-        // step through the posts in a column
-        while (column->topdelta != 0xff)
+        boolean markOverlay = (dest_screen == I_VideoBuffer);
+        for ( ; col<w ; x++, col++, desttop++)
         {
-            source = (byte *)column + 3;
-            dest = desttop + column->topdelta*SCREENWIDTH;
-            count = column->length;
+            column = (column_t *)((byte *)patch + LONG(patch->columnofs[col]));
 
-            while (count--)
+            // step through the posts in a column
+            while (column->topdelta != 0xff)
             {
-                *dest = *source++;
-                dest += SCREENWIDTH;
+                source = (byte *)column + 3;
+                dest = desttop + column->topdelta*SCREENWIDTH;
+                count = column->length;
+
+                while (count--)
+                {
+                    *dest = *source++;
+                    if (markOverlay)
+                    {
+                        I_OverlayMask[dest - I_VideoBuffer] = 255;
+                    }
+                    dest += SCREENWIDTH;
+                }
+                column = (column_t *)((byte *)column + column->length + 4);
             }
-            column = (column_t *)((byte *)column + column->length + 4);
         }
     }
 }
@@ -237,23 +280,30 @@ void V_DrawPatchFlipped(int x, int y, patch_t *patch)
 
     w = SHORT(patch->width);
 
-    for ( ; col<w ; x++, col++, desttop++)
     {
-        column = (column_t *)((byte *)patch + LONG(patch->columnofs[w-1-col]));
-
-        // step through the posts in a column
-        while (column->topdelta != 0xff )
+        boolean markOverlay = (dest_screen == I_VideoBuffer);
+        for ( ; col<w ; x++, col++, desttop++)
         {
-            source = (byte *)column + 3;
-            dest = desttop + column->topdelta*SCREENWIDTH;
-            count = column->length;
+            column = (column_t *)((byte *)patch + LONG(patch->columnofs[w-1-col]));
 
-            while (count--)
+            // step through the posts in a column
+            while (column->topdelta != 0xff )
             {
-                *dest = *source++;
-                dest += SCREENWIDTH;
+                source = (byte *)column + 3;
+                dest = desttop + column->topdelta*SCREENWIDTH;
+                count = column->length;
+
+                while (count--)
+                {
+                    *dest = *source++;
+                    if (markOverlay)
+                    {
+                        I_OverlayMask[dest - I_VideoBuffer] = 255;
+                    }
+                    dest += SCREENWIDTH;
+                }
+                column = (column_t *)((byte *)column + column->length + 4);
             }
-            column = (column_t *)((byte *)column + column->length + 4);
         }
     }
 }
@@ -322,11 +372,43 @@ void V_DrawFontPatch(int x, int y, patch_t *patch)
                 if (sy >= 0 && sy < SCREENHEIGHT)
                 {
                     byte *sdest0 = dest_screen + sy * SCREENWIDTH + sx;
-                    *sdest0 = colormaps[25 * 256 + *sdest0];
-                    if (sx + 1 < SCREENWIDTH)
+#ifdef DOOM_ANDROID_GL
+                    if (dest_screen == I_VideoBuffer && GL_IsActive())
                     {
-                        byte *sdest1 = sdest0 + 1;
-                        *sdest1 = colormaps[27 * 256 + *sdest1];
+                        int sofs0 = sy * SCREENWIDTH + sx;
+                        if (I_OverlayMask[sofs0] == 0)
+                        {
+                            *sdest0 = 0;
+                            I_OverlayMask[sofs0] = 160;
+                        }
+                        else if (I_OverlayMask[sofs0] == 255)
+                        {
+                            *sdest0 = colormaps[25 * 256 + *sdest0];
+                        }
+                        if (sx + 1 < SCREENWIDTH)
+                        {
+                            byte *sdest1 = sdest0 + 1;
+                            int sofs1 = sofs0 + 1;
+                            if (I_OverlayMask[sofs1] == 0)
+                            {
+                                *sdest1 = 0;
+                                I_OverlayMask[sofs1] = 160;
+                            }
+                            else if (I_OverlayMask[sofs1] == 255)
+                            {
+                                *sdest1 = colormaps[27 * 256 + *sdest1];
+                            }
+                        }
+                    }
+                    else
+#endif
+                    {
+                        *sdest0 = colormaps[25 * 256 + *sdest0];
+                        if (sx + 1 < SCREENWIDTH)
+                        {
+                            byte *sdest1 = sdest0 + 1;
+                            *sdest1 = colormaps[27 * 256 + *sdest1];
+                        }
                     }
                 }
                 sy++;
@@ -337,29 +419,36 @@ void V_DrawFontPatch(int x, int y, patch_t *patch)
 
     // Pass 2: Foreground glyph with subtle top-edge specular highlight
     desttop = dest_screen + y * SCREENWIDTH + x;
-    for (col = 0; col < w; col++, desttop++)
     {
-        column = (column_t *)((byte *)patch + LONG(patch->columnofs[col]));
-        while (column->topdelta != 0xff)
+        boolean markOverlay = (dest_screen == I_VideoBuffer);
+        for (col = 0; col < w; col++, desttop++)
         {
-            int row = 0;
-            source = (byte *)column + 3;
-            dest = desttop + column->topdelta * SCREENWIDTH;
-            count = column->length;
-
-            while (count--)
+            column = (column_t *)((byte *)patch + LONG(patch->columnofs[col]));
+            while (column->topdelta != 0xff)
             {
-                byte pix = *source++;
-                if (row == 0 && column->length >= 3)
+                int row = 0;
+                source = (byte *)column + 3;
+                dest = desttop + column->topdelta * SCREENWIDTH;
+                count = column->length;
+
+                while (count--)
                 {
-                    // Subtle warm specular bevel on top stroke pixel
-                    pix = r_pal_blend75[pix][231];
+                    byte pix = *source++;
+                    if (row == 0 && column->length >= 3)
+                    {
+                        // Subtle warm specular bevel on top stroke pixel
+                        pix = r_pal_blend75[pix][231];
+                    }
+                    *dest = pix;
+                    if (markOverlay)
+                    {
+                        I_OverlayMask[dest - I_VideoBuffer] = 255;
+                    }
+                    dest += SCREENWIDTH;
+                    row++;
                 }
-                *dest = pix;
-                dest += SCREENWIDTH;
-                row++;
+                column = (column_t *)((byte *)column + column->length + 4);
             }
-            column = (column_t *)((byte *)column + column->length + 4);
         }
     }
 }
@@ -392,24 +481,31 @@ void V_DrawTLPatch(int x, int y, patch_t * patch)
     desttop = dest_screen + y * SCREENWIDTH + x;
 
     w = SHORT(patch->width);
-    for (; col < w; x++, col++, desttop++)
     {
-        column = (column_t *) ((byte *) patch + LONG(patch->columnofs[col]));
-
-        // step through the posts in a column
-
-        while (column->topdelta != 0xff)
+        boolean markOverlay = (dest_screen == I_VideoBuffer);
+        for (; col < w; x++, col++, desttop++)
         {
-            source = (byte *) column + 3;
-            dest = desttop + column->topdelta * SCREENWIDTH;
-            count = column->length;
+            column = (column_t *) ((byte *) patch + LONG(patch->columnofs[col]));
 
-            while (count--)
+            // step through the posts in a column
+
+            while (column->topdelta != 0xff)
             {
-                *dest = tinttable[((*dest) << 8) + *source++];
-                dest += SCREENWIDTH;
+                source = (byte *) column + 3;
+                dest = desttop + column->topdelta * SCREENWIDTH;
+                count = column->length;
+
+                while (count--)
+                {
+                    *dest = tinttable[((*dest) << 8) + *source++];
+                    if (markOverlay)
+                    {
+                        I_OverlayMask[dest - I_VideoBuffer] = 255;
+                    }
+                    dest += SCREENWIDTH;
+                }
+                column = (column_t *) ((byte *) column + column->length + 4);
             }
-            column = (column_t *) ((byte *) column + column->length + 4);
         }
     }
 }
@@ -491,24 +587,31 @@ void V_DrawAltTLPatch(int x, int y, patch_t * patch)
     desttop = dest_screen + y * SCREENWIDTH + x;
 
     w = SHORT(patch->width);
-    for (; col < w; x++, col++, desttop++)
     {
-        column = (column_t *) ((byte *) patch + LONG(patch->columnofs[col]));
-
-        // step through the posts in a column
-
-        while (column->topdelta != 0xff)
+        boolean markOverlay = (dest_screen == I_VideoBuffer);
+        for (; col < w; x++, col++, desttop++)
         {
-            source = (byte *) column + 3;
-            dest = desttop + column->topdelta * SCREENWIDTH;
-            count = column->length;
+            column = (column_t *) ((byte *) patch + LONG(patch->columnofs[col]));
 
-            while (count--)
+            // step through the posts in a column
+
+            while (column->topdelta != 0xff)
             {
-                *dest = tinttable[((*dest) << 8) + *source++];
-                dest += SCREENWIDTH;
+                source = (byte *) column + 3;
+                dest = desttop + column->topdelta * SCREENWIDTH;
+                count = column->length;
+
+                while (count--)
+                {
+                    *dest = tinttable[((*dest) << 8) + *source++];
+                    if (markOverlay)
+                    {
+                        I_OverlayMask[dest - I_VideoBuffer] = 255;
+                    }
+                    dest += SCREENWIDTH;
+                }
+                column = (column_t *) ((byte *) column + column->length + 4);
             }
-            column = (column_t *) ((byte *) column + column->length + 4);
         }
     }
 }
@@ -559,8 +662,18 @@ void V_DrawShadowedPatch(int x, int y, patch_t *patch)
             while (count--)
             {
                 *dest2 = tinttable[((*dest2) << 8)];
+                if (dest_screen == I_VideoBuffer &&
+                    dest2 >= I_VideoBuffer &&
+                    dest2 < I_VideoBuffer + SCREENWIDTH * SCREENHEIGHT)
+                {
+                    I_OverlayMask[dest2 - I_VideoBuffer] = 255;
+                }
                 dest2 += SCREENWIDTH;
                 *dest = *source++;
+                if (dest_screen == I_VideoBuffer)
+                {
+                    I_OverlayMask[dest - I_VideoBuffer] = 255;
+                }
                 dest += SCREENWIDTH;
 
             }
@@ -612,20 +725,31 @@ void V_DrawBlock(int x, int y, int width, int height, byte *src)
  
     dest = dest_screen + y * SCREENWIDTH + x; 
 
-    while (height--) 
-    { 
-	memcpy (dest, src, width); 
-	src += width; 
-	dest += SCREENWIDTH; 
-    } 
+    {
+        boolean markOverlay = (dest_screen == I_VideoBuffer);
+        byte *mask = I_OverlayMask + y * SCREENWIDTH + x;
+        while (height--)
+        {
+            memcpy (dest, src, width);
+            if (markOverlay)
+            {
+                memset (mask, 255, width);
+                mask += SCREENWIDTH;
+            }
+            src += width;
+            dest += SCREENWIDTH;
+        }
+    }
 } 
 
 void V_DrawFilledBox(int x, int y, int w, int h, int c)
 {
     uint8_t *buf, *buf1;
+    uint8_t *mask;
     int x1, y1;
 
     buf = I_VideoBuffer + SCREENWIDTH * y + x;
+    mask = I_OverlayMask + SCREENWIDTH * y + x;
 
     for (y1 = 0; y1 < h; ++y1)
     {
@@ -635,8 +759,10 @@ void V_DrawFilledBox(int x, int y, int w, int h, int c)
         {
             *buf1++ = c;
         }
+        memset(mask, 255, w);
 
         buf += SCREENWIDTH;
+        mask += SCREENWIDTH;
     }
 }
 
@@ -651,19 +777,24 @@ void V_DrawHorizLine(int x, int y, int w, int c)
     {
         *buf++ = c;
     }
+    memset(I_OverlayMask + SCREENWIDTH * y + x, 255, w);
 }
 
 void V_DrawVertLine(int x, int y, int h, int c)
 {
     uint8_t *buf;
+    uint8_t *mask;
     int y1;
 
     buf = I_VideoBuffer + SCREENWIDTH * y + x;
+    mask = I_OverlayMask + SCREENWIDTH * y + x;
 
     for (y1 = 0; y1 < h; ++y1)
     {
         *buf = c;
+        *mask = 255;
         buf += SCREENWIDTH;
+        mask += SCREENWIDTH;
     }
 }
 
@@ -683,6 +814,10 @@ void V_DrawBox(int x, int y, int w, int h, int c)
 void V_DrawRawScreen(byte *raw)
 {
     memcpy(dest_screen, raw, SCREENWIDTH * SCREENHEIGHT);
+    if (dest_screen == I_VideoBuffer)
+    {
+        V_FillOverlayMask(255);
+    }
 }
 
 //

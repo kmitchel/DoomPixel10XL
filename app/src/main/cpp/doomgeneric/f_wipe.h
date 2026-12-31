@@ -60,4 +60,8 @@ wipe_ScreenWipe
   int		height,
   int		ticks );
 
+void wipe_InitMeltOffsets(int width, int height);
+int  wipe_StepMeltOffsets(int width, int height, int ticks);
+const int* wipe_GetMeltOffsets(void);
+
 #endif

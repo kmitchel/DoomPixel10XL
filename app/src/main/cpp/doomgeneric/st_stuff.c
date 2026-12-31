@@ -48,6 +48,10 @@
 
 #include "s_sound.h"
 
+#ifdef DOOM_ANDROID_GL
+#include "gl_bridge.h"
+#endif
+
 // Needs access to LFB.
 #include "v_video.h"
 
@@ -993,6 +997,9 @@ void ST_doPaletteStuff(void)
     {
 	st_palette = palette;
 	pal = (byte *) W_CacheLumpNum (lu_palette, PU_CACHE)+palette*768;
+#ifdef DOOM_ANDROID_GL
+	GL_SetPaletteIndex(palette);
+#endif
 	I_SetPalette (pal);
     }
 

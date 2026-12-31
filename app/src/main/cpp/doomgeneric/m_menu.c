@@ -2067,11 +2067,13 @@ static void M_ExecuteCheatOnGameThread(int cheatId)
     int i;
     player_t *plr = &players[consoleplayer];
 
-    if (cheatId >= 100 && cheatId <= 102)
+    if (cheatId >= 100 && cheatId <= 103)
     {
         if (gamestate == GS_LEVEL && plr->mo)
         {
-            if (cheatId == 102)
+            if (cheatId == 103)
+                plr->message = "RENDER: GLES3 HD PBR";
+            else if (cheatId == 102)
                 plr->message = "FILTER: 4X TEXTURES + 1280X800 FRAME";
             else if (cheatId == 101)
                 plr->message = "FILTER: 4X TEXTURES";

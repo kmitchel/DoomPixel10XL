@@ -74,6 +74,11 @@
 
 #include "d_main.h"
 
+#ifdef DOOM_ANDROID_GL
+#include "gl_bridge.h"
+extern void Android_OnFramePresented(void);
+#endif
+
 //
 // D-DoomLoop()
 // Not a globally visible function,
@@ -174,6 +179,10 @@ void D_Display (void)
     static  boolean		fullscreen = false;
     static  gamestate_t		oldgamestate = -1;
     static  int			borderdrawcount;
+#ifdef DOOM_ANDROID_GL
+    static  int			s_lastRenderMode = -1;
+    boolean			glWipeActive = false;
+#endif
     int				nowtime;
     int				tics;
     int				wipestart;
@@ -189,6 +198,21 @@ void D_Display (void)
     	return;                    // for comparative timing / profiling
 		
     redrawsbar = false;
+
+#ifdef DOOM_ANDROID_GL
+    {
+        int curRenderMode = GL_IsActive() ? 1 : 0;
+        if (curRenderMode != s_lastRenderMode)
+        {
+            if (curRenderMode)
+            {
+                redrawsbar = true;
+                oldgamestate = -1;
+            }
+            s_lastRenderMode = curRenderMode;
+        }
+    }
+#endif
     
     // change the view size if needed
     if (setsizeneeded)
@@ -200,15 +224,31 @@ void D_Display (void)
 
     // save the current screen if about to wipe
     if (gamestate != wipegamestate)
-		{
+    {
 		wipe = true;
-		wipe_StartScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
+#ifdef DOOM_ANDROID_GL
+		if (GL_IsActive())
+		{
+			glWipeActive = GL_WipeStartScreen();
+		}
+		if (!glWipeActive)
+#endif
+		{
+			wipe_StartScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
+		}
     }
     else
     	wipe = false;
 
     if (gamestate == GS_LEVEL && gametic)
     	HU_Erase();
+
+#ifdef DOOM_ANDROID_GL
+    if (GL_IsActive() && !(gamestate == GS_LEVEL && !automapactive && gametic))
+    {
+        V_FillOverlayMask(255);
+    }
+#endif
     
     // do buffered drawing
     switch (gamestate)
@@ -246,12 +286,25 @@ void D_Display (void)
     if (gamestate == GS_LEVEL && !automapactive && gametic)
     	R_RenderPlayerView (&players[displayplayer]);
 
+#ifdef DOOM_ANDROID_GL
+    if (GL_IsActive() && gamestate == GS_LEVEL && !automapactive && gametic)
+    {
+        V_FillOverlayMask(255);
+        V_ClearOverlayMaskRect(viewwindowx, viewwindowy, scaledviewwidth, viewheight);
+    }
+#endif
+
     if (gamestate == GS_LEVEL && gametic)
     	HU_Drawer ();
     
     // clean up border stuff
     if (gamestate != oldgamestate && gamestate != GS_LEVEL)
+    {
+#ifdef DOOM_ANDROID_GL
+		GL_SetPaletteIndex(0);
+#endif
     	I_SetPalette (W_CacheLumpName (DEH_String("PLAYPAL"),PU_CACHE));
+    }
 
     // see if the border needs to be initially drawn
     if (gamestate == GS_LEVEL && oldgamestate != GS_LEVEL)
@@ -309,9 +362,49 @@ void D_Display (void)
     }
     
     // wipe update
-    wipe_EndScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
+#ifdef DOOM_ANDROID_GL
+    if (glWipeActive)
+    {
+        if (!GL_WipeEndScreen())
+        {
+            GL_WipeCancel();
+            glWipeActive = false;
+            wipe_EndScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
+        }
+    }
+    else
+#endif
+    {
+        wipe_EndScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
+    }
 
     wipestart = I_GetTime () - 1;
+
+#ifdef DOOM_ANDROID_GL
+    if (glWipeActive)
+    {
+        wipe_InitMeltOffsets(SCREENWIDTH, SCREENHEIGHT);
+        do
+        {
+            do
+            {
+                nowtime = I_GetTime ();
+                tics = nowtime - wipestart;
+                I_Sleep(1);
+            } while (tics <= 0);
+
+            wipestart = nowtime;
+            done = wipe_StepMeltOffsets(SCREENWIDTH, SCREENHEIGHT, tics);
+            if (!GL_IsActive() || !GL_WipeRender(wipe_GetMeltOffsets(), SCREENWIDTH / 2))
+            {
+                break;
+            }
+            Android_OnFramePresented();
+        } while (!done);
+        GL_WipeCancel();
+        return;
+    }
+#endif
 
     do
     {

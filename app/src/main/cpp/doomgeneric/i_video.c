@@ -39,6 +39,11 @@ rcsid[] = "$Id: i_x.c,v 1.6 1997/02/03 22:45:10 b1 Exp $";
 
 #include "doomgeneric.h"
 
+#ifdef DOOM_ANDROID_GL
+#include "gl_bridge.h"
+extern void Android_OnFramePresented(void);
+#endif
+
 #include <stdbool.h>
 #include <stdlib.h>
 
@@ -289,6 +294,7 @@ void I_InitGraphics (void)
 
     /* Allocate screen to draw to */
 	I_VideoBuffer = (byte*)Z_Malloc (SCREENWIDTH * SCREENHEIGHT, PU_STATIC, NULL);  // For DOOM to draw on
+	V_FillOverlayMask(255);
 
 	screenvisible = true;
 
@@ -338,6 +344,15 @@ void I_FinishUpdate (void)
     int y, x;
     int x_offset, y_offset, x_offset_end;
     unsigned char *line_in, *line_out;
+
+#ifdef DOOM_ANDROID_GL
+    if (GL_IsActive())
+    {
+        GL_PresentFrame();
+        Android_OnFramePresented();
+        return;
+    }
+#endif
 
     if (g_upscaleMode > 0 && fb_scaling == 2 && s_Fb.bits_per_pixel == 32)
     {
@@ -500,6 +515,10 @@ void I_SetPalette (byte* palette)
                            ((uint32_t)colors[i].g << s_Fb.green.offset) |
                            ((uint32_t)colors[i].r << s_Fb.red.offset);
     }
+
+#ifdef DOOM_ANDROID_GL
+    GL_UpdatePalette(s_rgbaPalette, -1, usegamma);
+#endif
 
 #ifdef CMAP256
 

@@ -1,6 +1,7 @@
 #include <jni.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
+#include <android/asset_manager_jni.h>
 #include <android/log.h>
 #include <pthread.h>
 #include <unistd.h>
@@ -8,10 +9,14 @@
 #include <string>
 #include <atomic>
 #include <vector>
+#include <mutex>
+#include <condition_variable>
+#include <chrono>
 
 #include "doomgeneric.h"
 #include "doomgeneric_android.h"
 #include "doomkeys.h"
+#include "gl_bridge.h"
 
 #define LOG_TAG "DoomJNI"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -24,20 +29,27 @@ static jmethodID g_onHapticMethod = nullptr;
 static jmethodID g_onQuitMethod = nullptr;
 static jmethodID g_onFirstFrameMethod = nullptr;
 
-static ANativeWindow* g_window = nullptr;
-static pthread_mutex_t g_windowMutex = PTHREAD_MUTEX_INITIALIZER;
+static ANativeWindow* g_pendingWindow = nullptr;
+static ANativeWindow* g_activeWindow = nullptr;
+static uint32_t g_surfaceGen = 0;
+static uint32_t g_attachedGen = 0;
+static bool g_surfaceDestroyReq = false;
+static bool g_surfaceAttachInProgress = false;
+static std::mutex g_windowMutex;
+static std::condition_variable g_windowCv;
+
+static jobject g_assetManagerRef = nullptr;
+static std::mutex g_assetMutex;
 
 static pthread_t g_gameThread = 0;
 static std::atomic<bool> g_threadStarted{false};
 static std::atomic<bool> g_gameRunning{false};
 static std::atomic<bool> g_gamePaused{false};
+static std::atomic<bool> s_glInitFinished{false};
 static std::atomic<int> s_engineSessionId{0};
 static std::atomic<int> s_dispatchedSessionId{0};
 static std::string g_wadPath;
 static std::string g_saveDir;
-
-#include <condition_variable>
-#include <chrono>
 
 // Virtual analog stick state
 static std::atomic<float> g_analogForward{0.0f};
@@ -45,7 +57,7 @@ static std::atomic<float> g_analogStrafe{0.0f};
 static std::atomic<float> g_analogTurn{0.0f};
 
 extern "C" int g_upscaleMode;
-static std::atomic<int> s_pendingUpscaleMode{2};
+static std::atomic<int> s_pendingUpscaleMode{3};
 static int g_currentWindowScale = -1;
 static std::atomic<bool> s_pendingConfigSave{false};
 static std::mutex s_saveMutex;
@@ -55,7 +67,135 @@ static std::atomic<int> s_cachedUiStateMask{1}; // Default bit 0 (MENU) enabled
 
 extern "C" void R_SyncFrameUpscaleMode(void)
 {
-    g_upscaleMode = s_pendingUpscaleMode.load(std::memory_order_relaxed);
+    int mode = s_pendingUpscaleMode.load(std::memory_order_relaxed);
+    if (mode >= 3 && s_glInitFinished.load(std::memory_order_acquire) && !GL_IsContextReady())
+    {
+        mode = 2;
+        s_pendingUpscaleMode.store(2, std::memory_order_relaxed);
+    }
+    g_upscaleMode = mode;
+}
+
+extern "C" void Android_OnFramePresented(void)
+{
+    int currentSession = s_engineSessionId.load(std::memory_order_relaxed);
+    if (currentSession > 0 && s_dispatchedSessionId.load(std::memory_order_relaxed) != currentSession) {
+        if (g_vm && g_bridgeClass && g_onFirstFrameMethod) {
+            JNIEnv* env = nullptr;
+            bool needsDetach = false;
+            if (g_vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK) {
+                if (g_vm->AttachCurrentThread(&env, nullptr) == JNI_OK) {
+                    needsDetach = true;
+                }
+            }
+            if (env) {
+                if (!env->ExceptionCheck()) {
+                    env->CallStaticVoidMethod(g_bridgeClass, g_onFirstFrameMethod, (jint)currentSession);
+                    if (!env->ExceptionCheck()) {
+                        s_dispatchedSessionId.store(currentSession, std::memory_order_relaxed);
+                        LOGI("First frame event successfully dispatched for session %d", currentSession);
+                    } else {
+                        LOGW("Exception during onFirstFrameEvent for session %d", currentSession);
+                        env->ExceptionClear();
+                    }
+                } else {
+                    env->ExceptionClear();
+                }
+                if (needsDetach) {
+                    g_vm->DetachCurrentThread();
+                }
+            }
+        }
+    }
+}
+
+static void SyncSurfaceOnGameThread()
+{
+    for (;;) {
+        ANativeWindow* detachWin = nullptr;
+        ANativeWindow* attachWin = nullptr;
+        uint32_t attachGen = 0;
+
+        {
+            std::lock_guard<std::mutex> lock(g_windowMutex);
+            if (g_surfaceDestroyReq) {
+                if (g_activeWindow) {
+                    detachWin = g_activeWindow;
+                    g_surfaceAttachInProgress = true;
+                } else {
+                    g_surfaceDestroyReq = false;
+                    g_windowCv.notify_all();
+                    return;
+                }
+            } else if (g_pendingWindow && g_surfaceGen != g_attachedGen) {
+                if (g_activeWindow) {
+                    detachWin = g_activeWindow;
+                }
+                attachWin = g_pendingWindow;
+                attachGen = g_surfaceGen;
+                g_pendingWindow = nullptr;
+                g_surfaceAttachInProgress = true;
+            } else {
+                return;
+            }
+        }
+
+        if (detachWin) {
+            if (GL_IsContextReady()) {
+                GL_DetachWindow();
+            }
+            ANativeWindow_release(detachWin);
+            std::lock_guard<std::mutex> lock(g_windowMutex);
+            if (g_activeWindow == detachWin) {
+                g_activeWindow = nullptr;
+            }
+            g_currentWindowScale = -1;
+            if (!attachWin) {
+                g_surfaceAttachInProgress = false;
+                if (g_surfaceDestroyReq && !g_pendingWindow) {
+                    g_surfaceDestroyReq = false;
+                }
+                g_windowCv.notify_all();
+                continue;
+            }
+        }
+
+        if (attachWin) {
+            bool attachedOk = true;
+            if (GL_IsContextReady()) {
+                int w = 0, h = 0;
+                attachedOk = GL_AttachWindow(attachWin, attachGen, &w, &h);
+            }
+            bool mustDetachNow = false;
+            {
+                std::lock_guard<std::mutex> lock(g_windowMutex);
+                if (attachedOk) {
+                    g_activeWindow = attachWin;
+                    g_attachedGen = attachGen;
+                    g_currentWindowScale = -1;
+                    mustDetachNow = g_surfaceDestroyReq;
+                } else {
+                    g_surfaceAttachInProgress = false;
+                    g_windowCv.notify_all();
+                }
+            }
+            if (!attachedOk) {
+                LOGW("GL_AttachWindow failed for surface generation %u", attachGen);
+                ANativeWindow_release(attachWin);
+                return;
+            }
+            if (mustDetachNow) {
+                // UI thread requested surface destruction while we were attaching.
+                continue;
+            }
+            {
+                std::lock_guard<std::mutex> lock(g_windowMutex);
+                g_surfaceAttachInProgress = false;
+                g_windowCv.notify_all();
+            }
+        }
+        return;
+    }
 }
 
 // Fast SWAR 50/50 and 75/25 32-bit RGBA color blending
@@ -185,85 +325,72 @@ static void UpscaleFrame2x(const uint32_t* src, int width, int height, uint32_t*
 // Thread blit callback
 extern "C" void Android_BlitFrame(const uint32_t* screenBuffer, int width, int height)
 {
-    pthread_mutex_lock(&g_windowMutex);
-    if (!g_window || !screenBuffer) {
-        pthread_mutex_unlock(&g_windowMutex);
+    if (!screenBuffer) {
         return;
     }
 
-    int desiredScale = (g_upscaleMode >= 2) ? 2 : 1;
-    if (g_currentWindowScale != desiredScale) {
-        ANativeWindow_setBuffersGeometry(
-            g_window,
-            width * desiredScale,
-            height * desiredScale,
-            WINDOW_FORMAT_RGBA_8888
-        );
-        g_currentWindowScale = desiredScale;
-    }
+    SyncSurfaceOnGameThread();
 
-    ANativeWindow_Buffer buffer;
-    if (ANativeWindow_lock(g_window, &buffer, nullptr) < 0) {
-        pthread_mutex_unlock(&g_windowMutex);
+    if (GL_IsContextReady()) {
+        if (!GL_HasWindow()) {
+            return;
+        }
+        if (GL_PresentSoftwareFrame(screenBuffer, width, height, g_upscaleMode)) {
+            Android_OnFramePresented();
+        }
         return;
     }
 
-    auto* dstPixels = reinterpret_cast<uint32_t*>(buffer.bits);
-    int stride = buffer.stride;
+    {
+        std::lock_guard<std::mutex> lock(g_windowMutex);
+        if (!g_activeWindow) {
+            return;
+        }
 
-    if (desiredScale == 2 && buffer.width >= width * 2 && buffer.height >= height * 2) {
-        UpscaleFrame2x(screenBuffer, width, height, dstPixels, stride);
-    } else {
-        int copyWidth = (width < buffer.width) ? width : buffer.width;
-        int copyHeight = (height < buffer.height) ? height : buffer.height;
+        int desiredScale = (g_upscaleMode >= 2) ? 2 : 1;
+        if (g_currentWindowScale != desiredScale) {
+            ANativeWindow_setBuffersGeometry(
+                g_activeWindow,
+                width * desiredScale,
+                height * desiredScale,
+                WINDOW_FORMAT_RGBA_8888
+            );
+            g_currentWindowScale = desiredScale;
+        }
 
-        for (int y = 0; y < copyHeight; ++y) {
-            const uint32_t* srcRow = screenBuffer + (y * width);
-            uint32_t* dstRow = dstPixels + (y * stride);
-            std::memcpy(dstRow, srcRow, copyWidth * sizeof(uint32_t));
+        ANativeWindow_Buffer buffer;
+        if (ANativeWindow_lock(g_activeWindow, &buffer, nullptr) < 0) {
+            return;
+        }
 
-            if (buffer.width > copyWidth) {
-                std::memset(dstRow + copyWidth, 0, (buffer.width - copyWidth) * sizeof(uint32_t));
+        auto* dstPixels = reinterpret_cast<uint32_t*>(buffer.bits);
+        int stride = buffer.stride;
+
+        if (desiredScale == 2 && buffer.width >= width * 2 && buffer.height >= height * 2) {
+            UpscaleFrame2x(screenBuffer, width, height, dstPixels, stride);
+        } else {
+            int copyWidth = (width < buffer.width) ? width : buffer.width;
+            int copyHeight = (height < buffer.height) ? height : buffer.height;
+
+            for (int y = 0; y < copyHeight; ++y) {
+                const uint32_t* srcRow = screenBuffer + (y * width);
+                uint32_t* dstRow = dstPixels + (y * stride);
+                std::memcpy(dstRow, srcRow, copyWidth * sizeof(uint32_t));
+
+                if (buffer.width > copyWidth) {
+                    std::memset(dstRow + copyWidth, 0, (buffer.width - copyWidth) * sizeof(uint32_t));
+                }
+            }
+
+            for (int y = copyHeight; y < buffer.height; ++y) {
+                std::memset(dstPixels + (y * stride), 0, stride * sizeof(uint32_t));
             }
         }
 
-        for (int y = copyHeight; y < buffer.height; ++y) {
-            std::memset(dstPixels + (y * stride), 0, stride * sizeof(uint32_t));
-        }
+        ANativeWindow_unlockAndPost(g_activeWindow);
     }
 
-    ANativeWindow_unlockAndPost(g_window);
-    pthread_mutex_unlock(&g_windowMutex);
-
-    int currentSession = s_engineSessionId.load(std::memory_order_relaxed);
-    if (currentSession > 0 && s_dispatchedSessionId.load(std::memory_order_relaxed) != currentSession) {
-        if (g_vm && g_bridgeClass && g_onFirstFrameMethod) {
-            JNIEnv* env = nullptr;
-            bool needsDetach = false;
-            if (g_vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK) {
-                if (g_vm->AttachCurrentThread(&env, nullptr) == JNI_OK) {
-                    needsDetach = true;
-                }
-            }
-            if (env) {
-                if (!env->ExceptionCheck()) {
-                    env->CallStaticVoidMethod(g_bridgeClass, g_onFirstFrameMethod, (jint)currentSession);
-                    if (!env->ExceptionCheck()) {
-                        s_dispatchedSessionId.store(currentSession, std::memory_order_relaxed);
-                        LOGI("First frame event successfully dispatched for session %d", currentSession);
-                    } else {
-                        LOGW("Exception during onFirstFrameEvent for session %d", currentSession);
-                        env->ExceptionClear();
-                    }
-                } else {
-                    env->ExceptionClear();
-                }
-                if (needsDetach) {
-                    g_vm->DetachCurrentThread();
-                }
-            }
-        }
-    }
+    Android_OnFramePresented();
 }
 
 extern "C" void Android_TriggerHaptic(int effectType)
@@ -355,11 +482,22 @@ static void* GameThreadFunc(void* /*arg*/)
     }
     int argc = static_cast<int>(argv.size());
 
+    bool glReady = GL_InitContext();
+    s_glInitFinished.store(true, std::memory_order_release);
+    if (!glReady) {
+        LOGW("GLES3 context init failed; falling back to software ANativeWindow blit (clamping mode <= 2)");
+        if (s_pendingUpscaleMode.load(std::memory_order_relaxed) > 2) {
+            s_pendingUpscaleMode.store(2, std::memory_order_relaxed);
+        }
+    }
+    SyncSurfaceOnGameThread();
+
     doomgeneric_Create(argc, argv.data());
     s_cachedUiStateMask.store(Android_ComputeUiStateMask(), std::memory_order_release);
 
     g_gameRunning = true;
     while (g_gameRunning) {
+        SyncSurfaceOnGameThread();
         if (s_pendingConfigSave.exchange(false, std::memory_order_relaxed)) {
             M_SaveDefaults();
             {
@@ -371,11 +509,38 @@ static void* GameThreadFunc(void* /*arg*/)
         if (g_gamePaused) {
             // Drain input queue while paused so keys never get stuck across pause/resume
             I_GetEvent();
-            usleep(16000);
+            {
+                std::unique_lock<std::mutex> lock(g_windowMutex);
+                g_windowCv.wait_for(lock, std::chrono::milliseconds(16), []() {
+                    return !g_gameRunning || !g_gamePaused ||
+                           g_surfaceDestroyReq ||
+                           (g_pendingWindow != nullptr && g_surfaceGen != g_attachedGen);
+                });
+            }
+            SyncSurfaceOnGameThread();
             continue;
         }
         doomgeneric_Tick();
         s_cachedUiStateMask.store(Android_ComputeUiStateMask(), std::memory_order_release);
+    }
+
+    if (GL_IsContextReady()) {
+        GL_DetachWindow();
+        GL_ShutdownContext();
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_windowMutex);
+        if (g_activeWindow) {
+            ANativeWindow_release(g_activeWindow);
+            g_activeWindow = nullptr;
+        }
+        if (g_pendingWindow) {
+            ANativeWindow_release(g_pendingWindow);
+            g_pendingWindow = nullptr;
+        }
+        g_surfaceDestroyReq = false;
+        g_surfaceAttachInProgress = false;
+        g_windowCv.notify_all();
     }
 
     LOGI("DOOM engine game thread stopped");
@@ -445,34 +610,72 @@ Java_com_id_doom_DoomBridge_nativeInit(JNIEnv* env, jclass /*clazz*/, jstring wa
 }
 
 JNIEXPORT void JNICALL
-Java_com_id_doom_DoomBridge_nativeSetSurface(JNIEnv* env, jclass /*clazz*/, jobject surface)
+Java_com_id_doom_DoomBridge_nativeSetSurface(JNIEnv* env, jclass /*clazz*/, jobject surface, jint width, jint height)
 {
-    pthread_mutex_lock(&g_windowMutex);
-    if (g_window) {
-        ANativeWindow_release(g_window);
-        g_window = nullptr;
-    }
-    g_currentWindowScale = -1;
-
-    if (surface) {
-        g_window = ANativeWindow_fromSurface(env, surface);
-        if (g_window) {
-            LOGI("Surface attached for 4:3 SurfaceView");
+    (void)width;
+    (void)height;
+    ANativeWindow* newWindow = surface ? ANativeWindow_fromSurface(env, surface) : nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_windowMutex);
+        if (g_pendingWindow) {
+            ANativeWindow_release(g_pendingWindow);
+            g_pendingWindow = nullptr;
+        }
+        if (newWindow) {
+            g_pendingWindow = newWindow;
+            g_surfaceGen++;
+            g_surfaceDestroyReq = false;
+            LOGI("Surface queued for game thread (gen=%u, %dx%d)", g_surfaceGen, width, height);
+        } else {
+            g_surfaceDestroyReq = true;
         }
     }
-    pthread_mutex_unlock(&g_windowMutex);
+    g_windowCv.notify_all();
 }
 
 JNIEXPORT void JNICALL
 Java_com_id_doom_DoomBridge_nativeSurfaceDestroyed(JNIEnv* /*env*/, jclass /*clazz*/)
 {
-    pthread_mutex_lock(&g_windowMutex);
-    if (g_window) {
-        ANativeWindow_release(g_window);
-        g_window = nullptr;
+    std::unique_lock<std::mutex> lock(g_windowMutex);
+    if (g_pendingWindow) {
+        ANativeWindow_release(g_pendingWindow);
+        g_pendingWindow = nullptr;
+    }
+    if (g_activeWindow || g_surfaceAttachInProgress) {
+        g_surfaceDestroyReq = true;
+        g_windowCv.notify_all();
+        g_windowCv.wait_for(lock, std::chrono::milliseconds(2000), []() {
+            return g_activeWindow == nullptr && !g_surfaceAttachInProgress;
+        });
     }
     g_currentWindowScale = -1;
-    pthread_mutex_unlock(&g_windowMutex);
+}
+
+JNIEXPORT void JNICALL
+Java_com_id_doom_DoomBridge_nativeSetAssetConfig(JNIEnv* env, jclass /*clazz*/, jobject assetManager, jstring texpackDir)
+{
+    AAssetManager* mgr = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_assetMutex);
+        if (g_assetManagerRef) {
+            env->DeleteGlobalRef(g_assetManagerRef);
+            g_assetManagerRef = nullptr;
+        }
+        if (assetManager) {
+            g_assetManagerRef = env->NewGlobalRef(assetManager);
+            mgr = AAssetManager_fromJava(env, g_assetManagerRef);
+        }
+    }
+
+    std::string dir;
+    if (texpackDir) {
+        const char* cDir = env->GetStringUTFChars(texpackDir, nullptr);
+        if (cDir) {
+            dir = cDir;
+            env->ReleaseStringUTFChars(texpackDir, cDir);
+        }
+    }
+    GL_SetAssetConfig(mgr, dir.c_str());
 }
 
 JNIEXPORT void JNICALL
@@ -632,8 +835,9 @@ JNIEXPORT void JNICALL
 Java_com_id_doom_DoomBridge_nativeSetUpscaleMode(JNIEnv* /*env*/, jclass /*clazz*/, jint mode)
 {
     int m = static_cast<int>(mode);
+    int maxMode = (s_glInitFinished.load(std::memory_order_acquire) && !GL_IsContextReady()) ? 2 : 3;
     if (m < 0) m = 0;
-    if (m > 2) m = 2;
+    if (m > maxMode) m = maxMode;
     s_pendingUpscaleMode.store(m, std::memory_order_relaxed);
     Android_TriggerCheat(100 + m);
 }
@@ -682,6 +886,7 @@ Java_com_id_doom_DoomBridge_nativeSetPaused(JNIEnv* /*env*/, jclass /*clazz*/, j
             s_pendingConfigSave.store(true, std::memory_order_relaxed);
         }
     }
+    g_windowCv.notify_all();
 }
 
 JNIEXPORT void JNICALL
