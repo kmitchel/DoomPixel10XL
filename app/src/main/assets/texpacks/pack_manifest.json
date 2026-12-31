@@ -27,7 +27,7 @@
       "height": 288,
       "orig_width": 24,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "BIGDOOR1": {
@@ -35,7 +35,7 @@
       "height": 384,
       "orig_width": 128,
       "orig_height": 96,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "BIGDOOR2": {
@@ -51,7 +51,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "BRNBIGC": {
@@ -59,7 +59,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": true
     },
     "BRNBIGL": {
@@ -67,7 +67,7 @@
       "height": 512,
       "orig_width": 32,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": true
     },
     "BRNBIGR": {
@@ -75,7 +75,7 @@
       "height": 512,
       "orig_width": 32,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": true
     },
     "BRNPOIS": {
@@ -83,7 +83,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "BRNPOIS2": {
@@ -91,7 +91,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "BRNSMAL1": {
@@ -99,7 +99,7 @@
       "height": 256,
       "orig_width": 64,
       "orig_height": 64,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": true
     },
     "BRNSMAL2": {
@@ -107,7 +107,7 @@
       "height": 256,
       "orig_width": 64,
       "orig_height": 64,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": true
     },
     "BRNSMALC": {
@@ -115,7 +115,7 @@
       "height": 256,
       "orig_width": 64,
       "orig_height": 64,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": true
     },
     "BRNSMALL": {
@@ -123,7 +123,7 @@
       "height": 256,
       "orig_width": 32,
       "orig_height": 64,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": true
     },
     "BRNSMALR": {
@@ -131,7 +131,7 @@
       "height": 256,
       "orig_width": 32,
       "orig_height": 64,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": true
     },
     "BROWN1": {
@@ -147,7 +147,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "BROWN96": {
@@ -171,7 +171,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "BROWNPIP": {
@@ -179,7 +179,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMP2": {
@@ -187,7 +187,7 @@
       "height": 256,
       "orig_width": 256,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMPSPAN": {
@@ -195,7 +195,7 @@
       "height": 512,
       "orig_width": 32,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMPSTA1": {
@@ -203,7 +203,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMPSTA2": {
@@ -211,7 +211,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMPTALL": {
@@ -219,7 +219,7 @@
       "height": 256,
       "orig_width": 256,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMPTILE": {
@@ -227,7 +227,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMPUTE1": {
@@ -235,7 +235,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMPUTE2": {
@@ -243,7 +243,7 @@
       "height": 112,
       "orig_width": 256,
       "orig_height": 56,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "COMPUTE3": {
@@ -251,7 +251,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "DOOR1": {
@@ -259,7 +259,7 @@
       "height": 288,
       "orig_width": 64,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "DOOR3": {
@@ -267,7 +267,7 @@
       "height": 288,
       "orig_width": 64,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "DOORBLU": {
@@ -275,7 +275,7 @@
       "height": 512,
       "orig_width": 8,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "DOORRED": {
@@ -283,7 +283,7 @@
       "height": 512,
       "orig_width": 8,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "DOORSTOP": {
@@ -291,7 +291,7 @@
       "height": 512,
       "orig_width": 8,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "DOORTRAK": {
@@ -299,7 +299,7 @@
       "height": 512,
       "orig_width": 8,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "DOORYEL": {
@@ -307,7 +307,7 @@
       "height": 512,
       "orig_width": 8,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "EXITDOOR": {
@@ -315,7 +315,7 @@
       "height": 288,
       "orig_width": 128,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "EXITSIGN": {
@@ -323,7 +323,7 @@
       "height": 64,
       "orig_width": 64,
       "orig_height": 16,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "GRAY4": {
@@ -331,7 +331,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "GRAY5": {
@@ -339,7 +339,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "GRAY7": {
@@ -347,7 +347,7 @@
       "height": 256,
       "orig_width": 256,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "GRAYTALL": {
@@ -355,7 +355,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "LITE2": {
@@ -363,7 +363,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "LITE3": {
@@ -371,7 +371,7 @@
       "height": 512,
       "orig_width": 32,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "LITE4": {
@@ -379,7 +379,7 @@
       "height": 512,
       "orig_width": 16,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "LITE5": {
@@ -387,7 +387,7 @@
       "height": 512,
       "orig_width": 16,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "LITEBLU1": {
@@ -395,7 +395,7 @@
       "height": 512,
       "orig_width": 8,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "LITEBLU2": {
@@ -403,7 +403,7 @@
       "height": 288,
       "orig_width": 16,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "LITEBLU3": {
@@ -411,7 +411,7 @@
       "height": 512,
       "orig_width": 16,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "LITEBLU4": {
@@ -419,7 +419,7 @@
       "height": 512,
       "orig_width": 16,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "METAL1": {
@@ -427,7 +427,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "NUKE24": {
@@ -435,7 +435,7 @@
       "height": 96,
       "orig_width": 64,
       "orig_height": 24,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "NUKEDGE1": {
@@ -443,7 +443,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "NUKESLAD": {
@@ -451,7 +451,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "PIPE2": {
@@ -459,7 +459,7 @@
       "height": 256,
       "orig_width": 256,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "PLANET1": {
@@ -467,7 +467,7 @@
       "height": 256,
       "orig_width": 256,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "PLAT1": {
@@ -475,7 +475,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "REDWALL1": {
@@ -483,7 +483,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SHAWN2": {
@@ -491,7 +491,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SKY1": {
@@ -507,7 +507,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SLADRIP1": {
@@ -515,7 +515,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SLADRIP2": {
@@ -523,7 +523,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SLADRIP3": {
@@ -531,7 +531,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SLADWALL": {
@@ -539,7 +539,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STARG1": {
@@ -547,7 +547,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STARG3": {
@@ -563,7 +563,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STARTAN1": {
@@ -571,7 +571,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STARTAN2": {
@@ -587,7 +587,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STEP1": {
@@ -595,7 +595,7 @@
       "height": 32,
       "orig_width": 32,
       "orig_height": 8,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STEP2": {
@@ -603,7 +603,7 @@
       "height": 32,
       "orig_width": 32,
       "orig_height": 8,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STEP3": {
@@ -611,7 +611,7 @@
       "height": 32,
       "orig_width": 32,
       "orig_height": 8,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STEP4": {
@@ -619,7 +619,7 @@
       "height": 64,
       "orig_width": 32,
       "orig_height": 16,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STEP5": {
@@ -627,7 +627,7 @@
       "height": 64,
       "orig_width": 32,
       "orig_height": 16,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STEP6": {
@@ -635,7 +635,7 @@
       "height": 64,
       "orig_width": 32,
       "orig_height": 16,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STONE": {
@@ -651,7 +651,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STONE3": {
@@ -659,7 +659,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "STONPOIS": {
@@ -667,7 +667,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SUPPORT2": {
@@ -675,7 +675,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1BRCOM": {
@@ -683,7 +683,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1BRN1": {
@@ -691,7 +691,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1BRN2": {
@@ -699,7 +699,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1BRNGN": {
@@ -707,7 +707,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1BROWN": {
@@ -715,7 +715,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1COMM": {
@@ -723,7 +723,7 @@
       "height": 288,
       "orig_width": 64,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1COMP": {
@@ -731,7 +731,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1DIRT": {
@@ -739,7 +739,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1EXIT": {
@@ -747,7 +747,7 @@
       "height": 288,
       "orig_width": 32,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1GRAY": {
@@ -755,7 +755,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1GRAY1": {
@@ -763,7 +763,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1METAL": {
@@ -771,7 +771,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1PIPE": {
@@ -779,7 +779,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1SLAD": {
@@ -787,7 +787,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1STARG": {
@@ -795,7 +795,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1STON1": {
@@ -803,7 +803,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1STON2": {
@@ -811,7 +811,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1STONE": {
@@ -819,7 +819,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW1STRTN": {
@@ -827,7 +827,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2BRCOM": {
@@ -835,7 +835,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2BRN1": {
@@ -843,7 +843,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2BRN2": {
@@ -851,7 +851,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2BRNGN": {
@@ -859,7 +859,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2BROWN": {
@@ -867,7 +867,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2COMM": {
@@ -875,7 +875,7 @@
       "height": 288,
       "orig_width": 64,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2COMP": {
@@ -883,7 +883,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2DIRT": {
@@ -891,7 +891,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2EXIT": {
@@ -899,7 +899,7 @@
       "height": 288,
       "orig_width": 32,
       "orig_height": 72,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2GRAY": {
@@ -907,7 +907,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2GRAY1": {
@@ -915,7 +915,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2METAL": {
@@ -923,7 +923,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2PIPE": {
@@ -931,7 +931,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2SLAD": {
@@ -939,7 +939,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2STARG": {
@@ -947,7 +947,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2STON1": {
@@ -955,7 +955,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2STON2": {
@@ -963,7 +963,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2STONE": {
@@ -971,7 +971,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "SW2STRTN": {
@@ -979,7 +979,7 @@
       "height": 512,
       "orig_width": 64,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "TEKWALL1": {
@@ -995,7 +995,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "TEKWALL3": {
@@ -1003,7 +1003,7 @@
       "height": 448,
       "orig_width": 128,
       "orig_height": 112,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "TEKWALL4": {
@@ -1011,7 +1011,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     },
     "TEKWALL5": {
@@ -1019,7 +1019,7 @@
       "height": 512,
       "orig_width": 128,
       "orig_height": 128,
-      "source": "esrgan",
+      "source": "slaveone_diffusion",
       "has_transparency": false
     }
   },
@@ -1027,172 +1027,172 @@
     "CEIL3_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CEIL3_2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CEIL3_5": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CEIL4_2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CEIL4_3": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CEIL5_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CEIL5_2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CONS1_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CONS1_5": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "CONS1_7": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "DEM1_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "DEM1_2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "DEM1_3": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "DEM1_4": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT10": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT14": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT18": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT20": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT22": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT23": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT5": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT5_4": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLAT5_5": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR0_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR0_3": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR0_6": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR1_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR1_7": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR3_3": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR4_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR4_5": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR4_6": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR4_8": {
       "width": 256,
@@ -1202,47 +1202,47 @@
     "FLOOR5_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR5_2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR5_3": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR5_4": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR6_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR6_2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR7_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "FLOOR7_2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "MFLR8_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "NUKAGE1": {
       "width": 256,
@@ -1262,32 +1262,32 @@
     "STEP1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "STEP2": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "TLITE6_1": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "TLITE6_4": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "TLITE6_5": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     },
     "TLITE6_6": {
       "width": 256,
       "height": 256,
-      "source": "esrgan"
+      "source": "slaveone_diffusion"
     }
   },
   "sprites": {
@@ -4673,5 +4673,5 @@
       "source": "esrgan"
     }
   },
-  "total_bytes": 54012192
+  "total_bytes": 55412833
 }

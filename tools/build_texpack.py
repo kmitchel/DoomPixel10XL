@@ -354,7 +354,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build GLES3 HD+PBR texture pack")
     parser.add_argument("--refs", type=Path, required=True, help="Output dir from extract_wad_textures.py")
     parser.add_argument("--ai-raw", type=Path, required=False, help="Dir containing walls/ and flats/ AI hero PNGs")
-    parser.add_argument("--esrgan", type=Path, required=False, help="Dir containing Real-ESRGAN walls/, flats/, sprites/ PNGs")
+    parser.add_argument("--esrgan", type=Path, required=False, help="Dir containing Real-ESRGAN or diffusion walls/, flats/, sprites/ PNGs")
+    parser.add_argument("--no-grit", action="store_true", help="Skip raw WAD high-pass grit blend (use for diffusion outputs like SD1.5/Qwen2.1)")
+    parser.add_argument("--source-label", type=str, default="esrgan", help="Manifest source label for --esrgan inputs")
     parser.add_argument("--out", type=Path, required=True, help="Destination texpack dir")
     parser.add_argument("--max-wall-dim", type=int, default=512)
     parser.add_argument("--flat-size", type=int, default=256)
@@ -453,18 +455,21 @@ def main() -> int:
                 esr_img = esr_img.convert("RGB")
                 if esr_img.size != (tw, th):
                     esr_img = esr_img.resize((tw, th), Image.LANCZOS)
-                # Subtle high-frequency grit recovery from original WAD prevents waxy smoothing
-                ref_rgb_r = ref_img.convert("RGB").resize((tw, th), Image.BICUBIC)
-                hp = np.array(ref_rgb_r, dtype=np.float32) - np.array(
-                    ref_rgb_r.filter(ImageFilter.GaussianBlur(2.0)), dtype=np.float32
-                )
-                blended = np.clip(np.array(esr_img, dtype=np.float32) + hp * 0.35, 0, 255).astype(np.uint8)
-                final_img = Image.fromarray(blended, mode="RGB").filter(
-                    ImageFilter.UnsharpMask(radius=0.9, percent=70, threshold=2)
-                )
+                if args.no_grit:
+                    final_img = esr_img
+                else:
+                    # Subtle high-frequency grit recovery from original WAD prevents waxy smoothing
+                    ref_rgb_r = ref_img.convert("RGB").resize((tw, th), Image.BICUBIC)
+                    hp = np.array(ref_rgb_r, dtype=np.float32) - np.array(
+                        ref_rgb_r.filter(ImageFilter.GaussianBlur(2.0)), dtype=np.float32
+                    )
+                    blended = np.clip(np.array(esr_img, dtype=np.float32) + hp * 0.35, 0, 255).astype(np.uint8)
+                    final_img = Image.fromarray(blended, mode="RGB").filter(
+                        ImageFilter.UnsharpMask(radius=0.9, percent=70, threshold=2)
+                    )
                 rgb_for_pbr = np.array(final_img)
             pack_manifest["esrgan_walls"] += 1
-            source_tag = "esrgan"
+            source_tag = args.source_label
         else:
             if has_trans:
                 final_img = upscale_wad_fallback(ref_img, tw, th)
@@ -537,17 +542,20 @@ def main() -> int:
             esr_img = Image.open(esr_flats[name.upper()]).convert("RGB")
             if esr_img.size != (fs, fs):
                 esr_img = esr_img.resize((fs, fs), Image.LANCZOS)
-            ref_rgb_r = ref_img.resize((fs, fs), Image.BICUBIC)
-            hp = np.array(ref_rgb_r, dtype=np.float32) - np.array(
-                ref_rgb_r.filter(ImageFilter.GaussianBlur(2.0)), dtype=np.float32
-            )
-            arr = np.clip(np.array(esr_img, dtype=np.float32) + hp * 0.35, 0, 255).astype(np.uint8)
-            final_img = Image.fromarray(arr, mode="RGB").filter(
-                ImageFilter.UnsharpMask(radius=0.9, percent=70, threshold=2)
-            )
+            if args.no_grit:
+                final_img = esr_img
+            else:
+                ref_rgb_r = ref_img.resize((fs, fs), Image.BICUBIC)
+                hp = np.array(ref_rgb_r, dtype=np.float32) - np.array(
+                    ref_rgb_r.filter(ImageFilter.GaussianBlur(2.0)), dtype=np.float32
+                )
+                arr = np.clip(np.array(esr_img, dtype=np.float32) + hp * 0.35, 0, 255).astype(np.uint8)
+                final_img = Image.fromarray(arr, mode="RGB").filter(
+                    ImageFilter.UnsharpMask(radius=0.9, percent=70, threshold=2)
+                )
             arr = np.array(final_img)
             use_esrgan = True
-            source_tag = "esrgan"
+            source_tag = args.source_label
         else:
             final_img = upscale_wad_fallback(ref_img, fs, fs)
             arr = np.array(final_img)
