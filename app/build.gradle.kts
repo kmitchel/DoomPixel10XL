@@ -27,6 +27,7 @@ android {
                 cFlags += "-std=c11"
                 arguments += listOf(
                     "-DANDROID_STL=c++_shared",
+                    "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
                     "-DDOOMGENERIC_RESX=640",
                     "-DDOOMGENERIC_RESY=400"
                 )

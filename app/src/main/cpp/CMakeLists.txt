@@ -46,6 +46,7 @@ target_include_directories(doom PRIVATE
 )
 
 target_compile_options(doom PRIVATE -O3)
+target_link_options(doom PRIVATE "-Wl,-z,max-page-size=16384")
 
 # Link native Android and system libraries
 target_link_libraries(doom
