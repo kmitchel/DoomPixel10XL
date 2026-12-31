@@ -1,0 +1,1291 @@
+{
+  "ai_walls": [
+    "BIGDOOR2",
+    "BROWN1",
+    "BROWN96",
+    "BROWNGRN",
+    "SKY1",
+    "STARG3",
+    "STARTAN2",
+    "STONE",
+    "TEKWALL1"
+  ],
+  "ai_flats": [
+    "FLOOR4_8",
+    "NUKAGE1",
+    "NUKAGE2",
+    "NUKAGE3"
+  ],
+  "upscaled_walls": 116,
+  "upscaled_flats": 49,
+  "walls": {
+    "AASTINKY": {
+      "width": 96,
+      "height": 288,
+      "orig_width": 24,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "BIGDOOR1": {
+      "width": 512,
+      "height": 384,
+      "orig_width": 128,
+      "orig_height": 96,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "BIGDOOR2": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": false
+    },
+    "BIGDOOR4": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "BRNBIGC": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": true
+    },
+    "BRNBIGL": {
+      "width": 128,
+      "height": 512,
+      "orig_width": 32,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": true
+    },
+    "BRNBIGR": {
+      "width": 128,
+      "height": 512,
+      "orig_width": 32,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": true
+    },
+    "BRNPOIS": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "BRNPOIS2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "BRNSMAL1": {
+      "width": 256,
+      "height": 256,
+      "orig_width": 64,
+      "orig_height": 64,
+      "source": "wad_4x",
+      "has_transparency": true
+    },
+    "BRNSMAL2": {
+      "width": 256,
+      "height": 256,
+      "orig_width": 64,
+      "orig_height": 64,
+      "source": "wad_4x",
+      "has_transparency": true
+    },
+    "BRNSMALC": {
+      "width": 256,
+      "height": 256,
+      "orig_width": 64,
+      "orig_height": 64,
+      "source": "wad_4x",
+      "has_transparency": true
+    },
+    "BRNSMALL": {
+      "width": 128,
+      "height": 256,
+      "orig_width": 32,
+      "orig_height": 64,
+      "source": "wad_4x",
+      "has_transparency": true
+    },
+    "BRNSMALR": {
+      "width": 128,
+      "height": 256,
+      "orig_width": 32,
+      "orig_height": 64,
+      "source": "wad_4x",
+      "has_transparency": true
+    },
+    "BROWN1": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": false
+    },
+    "BROWN144": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "BROWN96": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": false
+    },
+    "BROWNGRN": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": false
+    },
+    "BROWNHUG": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "BROWNPIP": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMP2": {
+      "width": 512,
+      "height": 256,
+      "orig_width": 256,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMPSPAN": {
+      "width": 128,
+      "height": 512,
+      "orig_width": 32,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMPSTA1": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMPSTA2": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMPTALL": {
+      "width": 512,
+      "height": 256,
+      "orig_width": 256,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMPTILE": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMPUTE1": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMPUTE2": {
+      "width": 512,
+      "height": 112,
+      "orig_width": 256,
+      "orig_height": 56,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "COMPUTE3": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "DOOR1": {
+      "width": 256,
+      "height": 288,
+      "orig_width": 64,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "DOOR3": {
+      "width": 256,
+      "height": 288,
+      "orig_width": 64,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "DOORBLU": {
+      "width": 32,
+      "height": 512,
+      "orig_width": 8,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "DOORRED": {
+      "width": 32,
+      "height": 512,
+      "orig_width": 8,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "DOORSTOP": {
+      "width": 32,
+      "height": 512,
+      "orig_width": 8,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "DOORTRAK": {
+      "width": 32,
+      "height": 512,
+      "orig_width": 8,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "DOORYEL": {
+      "width": 32,
+      "height": 512,
+      "orig_width": 8,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "EXITDOOR": {
+      "width": 512,
+      "height": 288,
+      "orig_width": 128,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "EXITSIGN": {
+      "width": 256,
+      "height": 64,
+      "orig_width": 64,
+      "orig_height": 16,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "GRAY4": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "GRAY5": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "GRAY7": {
+      "width": 512,
+      "height": 256,
+      "orig_width": 256,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "GRAYTALL": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "LITE2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "LITE3": {
+      "width": 128,
+      "height": 512,
+      "orig_width": 32,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "LITE4": {
+      "width": 64,
+      "height": 512,
+      "orig_width": 16,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "LITE5": {
+      "width": 64,
+      "height": 512,
+      "orig_width": 16,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "LITEBLU1": {
+      "width": 32,
+      "height": 512,
+      "orig_width": 8,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "LITEBLU2": {
+      "width": 64,
+      "height": 288,
+      "orig_width": 16,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "LITEBLU3": {
+      "width": 64,
+      "height": 512,
+      "orig_width": 16,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "LITEBLU4": {
+      "width": 64,
+      "height": 512,
+      "orig_width": 16,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "METAL1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "NUKE24": {
+      "width": 256,
+      "height": 96,
+      "orig_width": 64,
+      "orig_height": 24,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "NUKEDGE1": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "NUKESLAD": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "PIPE2": {
+      "width": 512,
+      "height": 256,
+      "orig_width": 256,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "PLANET1": {
+      "width": 512,
+      "height": 256,
+      "orig_width": 256,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "PLAT1": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "REDWALL1": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SHAWN2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SKY1": {
+      "width": 1024,
+      "height": 512,
+      "orig_width": 256,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": true
+    },
+    "SLADPOIS": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SLADRIP1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SLADRIP2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SLADRIP3": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SLADWALL": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STARG1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STARG3": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": false
+    },
+    "STARGR1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STARTAN1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STARTAN2": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": false
+    },
+    "STARTAN3": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STEP1": {
+      "width": 128,
+      "height": 32,
+      "orig_width": 32,
+      "orig_height": 8,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STEP2": {
+      "width": 128,
+      "height": 32,
+      "orig_width": 32,
+      "orig_height": 8,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STEP3": {
+      "width": 128,
+      "height": 32,
+      "orig_width": 32,
+      "orig_height": 8,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STEP4": {
+      "width": 128,
+      "height": 64,
+      "orig_width": 32,
+      "orig_height": 16,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STEP5": {
+      "width": 128,
+      "height": 64,
+      "orig_width": 32,
+      "orig_height": 16,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STEP6": {
+      "width": 128,
+      "height": 64,
+      "orig_width": 32,
+      "orig_height": 16,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STONE": {
+      "width": 512,
+      "height": 256,
+      "orig_width": 256,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": false
+    },
+    "STONE2": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STONE3": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "STONPOIS": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SUPPORT2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1BRCOM": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1BRN1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1BRN2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1BRNGN": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1BROWN": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1COMM": {
+      "width": 256,
+      "height": 288,
+      "orig_width": 64,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1COMP": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1DIRT": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1EXIT": {
+      "width": 128,
+      "height": 288,
+      "orig_width": 32,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1GRAY": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1GRAY1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1METAL": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1PIPE": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1SLAD": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1STARG": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1STON1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1STON2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1STONE": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW1STRTN": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2BRCOM": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2BRN1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2BRN2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2BRNGN": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2BROWN": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2COMM": {
+      "width": 256,
+      "height": 288,
+      "orig_width": 64,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2COMP": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2DIRT": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2EXIT": {
+      "width": 128,
+      "height": 288,
+      "orig_width": 32,
+      "orig_height": 72,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2GRAY": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2GRAY1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2METAL": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2PIPE": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2SLAD": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2STARG": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2STON1": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2STON2": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2STONE": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "SW2STRTN": {
+      "width": 256,
+      "height": 512,
+      "orig_width": 64,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "TEKWALL1": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "ai",
+      "has_transparency": false
+    },
+    "TEKWALL2": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "TEKWALL3": {
+      "width": 512,
+      "height": 448,
+      "orig_width": 128,
+      "orig_height": 112,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "TEKWALL4": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    },
+    "TEKWALL5": {
+      "width": 512,
+      "height": 512,
+      "orig_width": 128,
+      "orig_height": 128,
+      "source": "wad_4x",
+      "has_transparency": false
+    }
+  },
+  "flats": {
+    "CEIL3_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CEIL3_2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CEIL3_5": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CEIL4_2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CEIL4_3": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CEIL5_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CEIL5_2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CONS1_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CONS1_5": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "CONS1_7": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "DEM1_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "DEM1_2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "DEM1_3": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "DEM1_4": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT10": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT14": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT18": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT20": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT22": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT23": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT5": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT5_4": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLAT5_5": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR0_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR0_3": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR0_6": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR1_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR1_7": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR3_3": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR4_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR4_5": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR4_6": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR4_8": {
+      "width": 256,
+      "height": 256,
+      "source": "ai"
+    },
+    "FLOOR5_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR5_2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR5_3": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR5_4": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR6_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR6_2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR7_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "FLOOR7_2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "MFLR8_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "NUKAGE1": {
+      "width": 256,
+      "height": 256,
+      "source": "ai"
+    },
+    "NUKAGE2": {
+      "width": 256,
+      "height": 256,
+      "source": "ai"
+    },
+    "NUKAGE3": {
+      "width": 256,
+      "height": 256,
+      "source": "ai"
+    },
+    "STEP1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "STEP2": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "TLITE6_1": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "TLITE6_4": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "TLITE6_5": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    },
+    "TLITE6_6": {
+      "width": 256,
+      "height": 256,
+      "source": "wad_4x"
+    }
+  },
+  "total_bytes": 24540716
+}
