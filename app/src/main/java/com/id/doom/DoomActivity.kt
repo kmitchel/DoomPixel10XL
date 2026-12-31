@@ -177,9 +177,6 @@ class DoomActivity : ComponentActivity() {
         val recoveryIndex = options.size
         val recCountLabel = if (quarantined.isNotEmpty()) " (${quarantined.size} found)" else ""
         options.add("📦 Recovered Saves Browser / Restore$recCountLabel...")
-        val updateIndex = options.size
-        val updateBadge = if (UpdateManager.isUpdateAvailable) " ★(Update Available!)" else ""
-        options.add("🔄 Check for Updates (v${BuildConfig.VERSION_NAME})$updateBadge...")
 
         android.app.AlertDialog.Builder(this)
             .setTitle("DOOM WAD & Game Manager")
@@ -194,7 +191,6 @@ class DoomActivity : ComponentActivity() {
                     }
                     which == importIndex -> openWadLauncher.launch(arrayOf("*/*"))
                     which == recoveryIndex -> showQuarantinedSavesDialog()
-                    which == updateIndex -> checkManualUpdate()
                 }
             }
             .setNegativeButton("Cancel", null)
